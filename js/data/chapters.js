@@ -355,7 +355,7 @@ QQ.chapters = [
 
   // ── 卷六〈墨染〉 ──
   {
-    no: 30, title: '黑漆漆的那個', vol: 'v6', line: 'now', written: true,
+    no: 30, title: '黑漆漆的那個', vol: 'v6', line: 'now', written: true, kado: 961278,
     summary: '糯米把墨凌當成頭號敵人，設陷阱、記仇人名單。他冷著臉不理她，卻每天在她門口放一顆桃子。',
     places: [
       { id: 'zhaozhao-jia', spot: '西廂與柴房', what: '墨凌住進柴房；糯米在廚房門上放水桶；他每天把一顆最紅的桃子，放在她房門口的石階上。' },
@@ -365,7 +365,7 @@ QQ.chapters = [
     characters: ['nuomi', 'moling', 'zhaozhao', 'taolin-dashen', 'doufu-laobanniang', 'laochuangong'],
   },
   {
-    no: 31, title: '傳說本人', vol: 'v6', line: 'now', written: true,
+    no: 31, title: '傳說本人', vol: 'v6', line: 'now', written: true, kado: 961541,
     summary: '糯米忍了很久，終於爆發：「我以後一定比你還厲害！」「嗯，我等妳。」',
     places: [
       { id: 'xingdengxiang', what: '茶攤的老狐妖喊出「墨凌大人」，整條巷子的小妖怪圍上來看他掌心的墨色狐火。' },
