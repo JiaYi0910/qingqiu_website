@@ -375,7 +375,7 @@ QQ.chapters = [
     characters: ['nuomi', 'moling', 'zhaozhao', 'tanghulu-yeye', 'xiaoyaoguai'],
   },
   {
-    no: 32, title: '異鄉', vol: 'v6', line: 'both', written: true,
+    no: 32, title: '異鄉', vol: 'v6', line: 'both', written: true, kado: 961543,
     summary: '墨凌這些年在北方冰原的事，和那縷墨色狐火的真相。他把冰原帶回來的櫻花枝，種在籬笆門旁、燈的底下。',
     places: [
       { id: 'beifang-bingyuan', what: '冰和石頭砌的小屋，每晚點燈；他用妖力餵一棵種不活的櫻樹，雷劫前一晚，它開出了被墨染過的花。' },
@@ -385,7 +385,7 @@ QQ.chapters = [
     characters: ['zhaozhao', 'moling', 'nuomi'],
   },
   {
-    no: 33, title: '九十九階', vol: 'v6', line: 'now', written: true,
+    no: 33, title: '九十九階', vol: 'v6', line: 'now', written: true, kado: 961568,
     summary: '兩人一起回初雪坡。昭昭故意停在第四十三階，他走回來牽她。老狐師父在山門口：「回來啦。」',
     places: [
       { id: 'zhaozhao-jia', spot: '墨色櫻花', what: '糯米決定留在家裡顧樹，一天澆兩次水。' },
