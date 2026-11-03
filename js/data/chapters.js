@@ -397,7 +397,7 @@ QQ.chapters = [
     image: { src: 'images/scenes/10-ninety-nine-steps.webp', caption: '九十九階' },
   },
   {
-    no: 34, title: '舊脾氣', vol: 'v6', line: 'now', written: true,
+    no: 34, title: '舊脾氣', vol: 'v6', line: 'now', written: true, kado: 961659,
     summary: '替她決定的老毛病又犯了，這次他停下來問：「那妳想怎麼做？」雪夜裡，昭昭怕他又走，他說：「這次我不走了。」',
     places: [
       { id: 'chuxuepo', spot: '灶房', what: '昭昭罵他又替她決定，他問：「那妳想怎麼做？」她說回雲野，每個月十五回來。' },
@@ -409,7 +409,7 @@ QQ.chapters = [
     image: { src: 'images/scenes/11-not-leaving.webp', caption: '這次我不走了' },
   },
   {
-    no: 35, title: '糯米的符', vol: 'v6', line: 'now', written: true,
+    no: 35, title: '糯米的符', vol: 'v6', line: 'now', written: true, kado: 962675,
     summary: '糯米想回師祖一張平安符，在師父櫃子最深處找到那一百張符，照著當年的朱字學寫符；墨凌半夜在她的符上寫批注，一個字都沒改。',
     places: [
       { id: 'zhaozhao-jia', what: '糯米溜進師父的房間，在櫃子最深處找到一個小木盒：兩張紙條、半張平安符，和一百張舊符紙。「我不是跟他學。」「我是跟紙學。」' },
