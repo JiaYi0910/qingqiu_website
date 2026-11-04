@@ -419,7 +419,7 @@ QQ.chapters = [
     characters: ['nuomi', 'zhaozhao', 'moling'],
   },
   {
-    no: 36, title: '名字', vol: 'v6', line: 'now', written: true,
+    no: 36, title: '名字', vol: 'v6', line: 'now', written: true, kado: 963165,
     summary: '正月十五的燈會，老槐樹下，墨凌說：「別叫師兄了。」她叫了他的名字，兩個人終於說出了藏了一百多年的話。',
     places: [
       { id: 'zhaozhao-jia', what: '老狐師父來信：這個月不用回來，年輕人去看燈。最後補了一行：「那棵槐樹還在。」' },
@@ -431,7 +431,7 @@ QQ.chapters = [
     characters: ['zhaozhao', 'moling', 'nuomi', 'tanghulu-yeye', 'xiaoyaoguai'],
   },
   {
-    no: 37, title: '櫻樹下', vol: 'v6', line: 'now', written: true,
+    no: 37, title: '櫻樹下', vol: 'v6', line: 'now', written: true, kado: 963175,
     summary: '墨色的櫻花開了。兩個人在櫻樹下結親，打開那罈「待好日」；老狐師父大醉，糯米哭得最慘，也第一次當面叫了「師祖」。',
     places: [
       { id: 'zhaozhao-jia', spot: '墨色櫻花', what: '春天的早上，墨色的櫻花開了，花瓣落下來像雪。昭昭看著墨凌：「……好日。」' },
@@ -442,7 +442,7 @@ QQ.chapters = [
     image: { src: 'images/scenes/15-under-sakura.webp', caption: '櫻樹下' },
   },
   {
-    no: 99, title: '第四場雪', vol: 'v6', line: 'now', written: true,
+    no: 99, title: '第四場雪', vol: 'v6', line: 'now', written: true, kado: 963189,
     summary: '成親後的第一場雪，這一次誰都沒有走。糯米堆了三隻雪狐狸，把那隻被墨塗掉的黑狐狸，堆了回來。',
     places: [
       { id: 'zhaozhao-jia', what: '下雪的早上，墨凌從她的門口掃出一條小路，一直掃到籬笆門。她第一次聽見下雪，一點都不怕。' },
