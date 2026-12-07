@@ -241,7 +241,21 @@
 .w-body .site-header .site-nav { display: none; } /* 選單改成糯米的狐火串 */
 .w-body .site-header .brand { margin-right: auto; }
 .w-body .site-header .brand-mark, .w-body .site-header .brand-title { display: none; }
-.w-body .site-header .brand-seal { width: 46px; height: 46px; font-size: 12px; box-shadow: 0 3px 10px rgba(80, 20, 20, .35); }
+/* 「青丘地圖」：深藍的小匾、金色的雙框、發著光的金字 */
+.w-body .site-header .brand-seal {
+  width: 46px; height: 46px; margin: 0; padding-left: .14em; box-sizing: border-box;
+  transform: none; border-radius: 5px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 214, 150, .2), rgba(255, 214, 150, 0) 70%), #121a36;
+  color: var(--gold-hi); font-size: 12px; font-weight: 900; letter-spacing: .14em; line-height: 1.3;
+  text-shadow: 0 0 8px rgba(255, 200, 120, .55);
+  box-shadow: inset 0 0 0 1px var(--gold-ui), inset 0 0 0 3px #121a36, inset 0 0 0 4px rgba(232, 201, 138, .4),
+    0 0 16px 2px rgba(255, 200, 120, .18), 0 4px 12px rgba(0, 0, 0, .45);
+  transition: box-shadow .25s;
+}
+.w-body .site-header .brand:hover .brand-seal, .w-body .site-header .brand:focus-visible .brand-seal {
+  box-shadow: inset 0 0 0 1px var(--gold-hi), inset 0 0 0 3px #121a36, inset 0 0 0 4px rgba(246, 226, 176, .6),
+    0 0 22px 6px rgba(255, 200, 120, .4), 0 4px 12px rgba(0, 0, 0, .45);
+}
 .w-body .site-header .search-btn, .w-body .site-header .progress-btn {
   width: 42px; height: 42px; padding: 0; border-radius: 50%;
   display: inline-grid; place-items: center;
@@ -253,7 +267,7 @@
 .w-body .site-header .search-btn > :not(.icon), .w-body .site-header .progress-btn > :not(.icon) { display: none; }
 .w-body .site-header .search-btn .icon, .w-body .site-header .progress-btn .icon { width: 26px; height: 26px; margin: 0; }
 /* 邊逛邊聽：搬到左上角印章旁邊 */
-.w-body .player { left: 74px; top: 16px; bottom: auto; z-index: 41; flex-direction: column-reverse; }
+.w-body .player { left: 84px; top: 16px; bottom: auto; z-index: 41; flex-direction: column-reverse; }
 .w-body .player__pill { background: rgba(13, 18, 40, .9); border-color: var(--gold-line); color: var(--ink-soft); box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
 .w-body .player__pill:hover { background: rgba(26, 34, 68, .95); }
 .w-body .player__panel { background: var(--panel); border-color: var(--gold-line); box-shadow: 0 10px 30px rgba(0, 0, 0, .55); }
@@ -676,6 +690,9 @@ html.veiled.unveil::after { opacity: 0; }
 .w-home > .site-footer { display: none; }
 
 /* ---------- 開場：夜裡亮起一團狐火，寫出「墨染櫻雪」 ---------- */
+/* js/veil.js 在 <head> 裡決定要不要播（html.intro）：一打開就是開場，不會先閃一下主畫面 */
+html:not(.intro) .w-intro { display: none; }
+html.intro .w-hero__art, html.intro .w-hero__panel > *, html.intro .w-menu__item { animation-play-state: paused; }
 .w-intro {
   position: fixed; inset: 0; z-index: 100;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -710,9 +727,12 @@ html.veiled.unveil::after { opacity: 0; }
 .w-intro__seal {
   position: relative; margin: 18px 0 0;
   display: grid; place-items: center;
-  width: 58px; height: 58px; border-radius: 6px;
-  background: #c03a3a; color: #fff6ea;
-  font-family: var(--serif); font-weight: 900; font-size: 14px; line-height: 1.15;
+  width: 62px; height: 62px; padding-left: .14em; box-sizing: border-box; border-radius: 6px;
+  /* 跟左上角的「青丘地圖」同一個樣子：深藍小匾、金框、金字 */
+  background: radial-gradient(circle at 50% 45%, rgba(255, 214, 150, .22), rgba(255, 214, 150, 0) 70%), #121a36; color: var(--gold-hi);
+  font-family: var(--serif); font-weight: 900; font-size: 15px; line-height: 1.3; letter-spacing: .14em;
+  text-shadow: 0 0 10px rgba(255, 200, 120, .6);
+  box-shadow: inset 0 0 0 1.5px var(--gold-ui), inset 0 0 0 4px #121a36, inset 0 0 0 5px rgba(232, 201, 138, .45), 0 0 26px 6px rgba(255, 200, 120, .25);
   opacity: 0; animation: w-stamp .45s cubic-bezier(.3, 1.6, .5, 1) 2.2s forwards;
 }
 .w-intro__seal span { display: block; }
@@ -741,7 +761,7 @@ html.veiled.unveil::after { opacity: 0; }
   .w-menu__item::after { left: 23px; right: 6px; }
   .w-menu__item--main { grid-column: 1 / -1; margin-bottom: 2px; font-size: 1.2rem; }
   .w-hero__poem { display: none; }
-  .w-body .player { left: 66px; top: 16px; max-width: calc(100vw - 180px); }
+  .w-body .player { left: 78px; top: 16px; max-width: calc(100vw - 198px); }
   .w-body .player__label { max-width: 26vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .scene__back { top: 70px; }
   .scene__stage { inset: 116px 12px 110px; display: flex; flex-direction: column; align-items: stretch; gap: 12px; overflow: auto; }

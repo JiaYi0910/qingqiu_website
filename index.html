@@ -103,6 +103,14 @@
   </script>
 </head>
 <body class="w-body w-home" data-page="map" data-no-progress>
+  <!-- 開場：夜裡亮起一團狐火，寫出「墨染櫻雪」，蓋上印章（每個分頁只播一次；要不要播由 js/veil.js 在 <head> 決定，放在最前面才會比主畫面先出來） -->
+  <div class="w-intro" id="w-intro">
+    <div class="w-intro__ink"></div>
+    <p class="w-intro__title" aria-hidden="true"><span>墨</span><span>染</span><span>櫻</span><span>雪</span></p>
+    <p class="w-intro__seal" aria-hidden="true"><span>青丘</span><span>地圖</span></p>
+    <button type="button" class="w-intro__skip">跳過</button>
+  </div>
+
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="index.html"><span class="brand-title">墨染櫻雪</span><span class="brand-sub">青丘地圖</span></a>
@@ -155,14 +163,6 @@
     <div id="links"></div>
     <section class="w-updates" id="updates" aria-label="最近更新"></section>
     <div id="outside-footer"></div>
-  </div>
-
-  <!-- 開場：夜裡亮起一團狐火，寫出「墨染櫻雪」，蓋上印章（每個分頁只播一次） -->
-  <div class="w-intro" id="w-intro" hidden>
-    <div class="w-intro__ink"></div>
-    <p class="w-intro__title" aria-hidden="true"><span>墨</span><span>染</span><span>櫻</span><span>雪</span></p>
-    <p class="w-intro__seal" aria-hidden="true"><span>青丘</span><span>地圖</span></p>
-    <button type="button" class="w-intro__skip">跳過</button>
   </div>
 
   <footer class="site-footer">《墨染櫻雪》青丘地圖・昭昭的小說世界</footer>

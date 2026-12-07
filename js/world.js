@@ -876,9 +876,6 @@
   const c0 = homeView();
   jumpTo(c0.x, c0.y, 1);
   const intro = $('#w-intro');
-  let seen = false;
-  try { seen = sessionStorage.getItem('qq-intro') === '1'; } catch (e) { /* 存不了就每次都播 */ }
-  const heroAnims = '.w-hero__art, .w-hero__panel > *, .w-menu__item';
   function greet() {
     setTimeout(() => { if (!askProgress()) talk('我是糯米！想去別的地方，就點我一下～', 4200); }, 2400);
   }
@@ -886,19 +883,22 @@
   const chParam = new URLSearchParams(location.search).get('ch');
   const placeParam = new URLSearchParams(location.search).get('place');
   const direct = chParam != null || placeParam != null || ['#people', '#places', '#outside'].includes(location.hash);
-  if (!reduce && !direct && (!seen || /[?&]intro\b/.test(location.search))) {
-    intro.hidden = false;
-    document.querySelectorAll(heroAnims).forEach((el) => { el.style.animationPlayState = 'paused'; });
+  // 要不要播開場，js/veil.js 在 <head> 裡就決定好了（html.intro），所以開場這時候已經在播了；
+  // 主畫面的動畫在 css 裡先停著，開場結束才開始
+  if (document.documentElement.classList.contains('intro')) {
     let ended = false;
     const done = () => {
       if (ended) return;
       ended = true;
       intro.hidden = true;
-      document.querySelectorAll(heroAnims).forEach((el) => { el.style.animationPlayState = ''; });
+      document.documentElement.classList.remove('intro');
       try { sessionStorage.setItem('qq-intro', '1'); } catch (e) { /* 沒關係 */ }
       greet();
     };
-    intro.addEventListener('animationend', (e) => { if (e.target === intro) done(); });
+    // 網路慢的時候，開場可能在這支程式載好之前就播完了：用 finished 才不會漏掉
+    const out = intro.getAnimations ? intro.getAnimations().find((a) => a.animationName === 'w-intro-out') : null;
+    if (out) out.finished.then(done, done);
+    else intro.addEventListener('animationend', (e) => { if (e.target === intro) done(); });
     intro.querySelector('.w-intro__skip').addEventListener('click', done);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !intro.hidden) done(); });
   } else {
