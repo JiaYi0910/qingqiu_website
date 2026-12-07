@@ -179,7 +179,8 @@
     document.addEventListener('play', (e) => {
       if (e.target !== audio && !audio.paused) pause();
     }, true);
-    QQ.player = { pause, play, isPlaying: () => !audio.paused };
+    // started：這個分頁有沒有播過（首頁按「走進青丘」時，只在還沒播過的時候自動開始）
+    QQ.player = { pause, play, isPlaying: () => !audio.paused, started: () => state.started };
 
     // ---------- 換頁不中斷 ----------
     // 音樂在播的時候點網站裡的連結：不讓整頁重新載入（那樣音樂會斷），

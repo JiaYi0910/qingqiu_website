@@ -34,7 +34,7 @@ const places = ctx.QQ.places.filter((p) => p.kind !== 'map');
 const urls = [];
 const pages = readdirSync(root).filter((f) => f.endsWith('.html') && !['404.html', 'place.html'].includes(f)).sort();
 // 首頁放第一個，網址用資料夾本身
-urls.push({ loc: BASE, lastmod: lastmod('index.html', 'js/map.js', 'js/data/places.js') });
+urls.push({ loc: BASE, lastmod: lastmod('index.html', 'js/world.js', 'js/data/places.js') });
 for (const f of pages.filter((f) => f !== 'index.html')) {
   urls.push({ loc: BASE + f, lastmod: lastmod(f) });
 }
