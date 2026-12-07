@@ -1,5 +1,5 @@
 // 沉浸式青丘（每一頁共用）
-// 整個畫面就是青丘：地圖一直活著；糯米在左下角當嚮導，點她會升起一串狐火（選單）；換頁時有一滴墨暈開。
+// 整個畫面就是青丘：地圖一直活著；糯米在左下角當嚮導，點她會升起一串狐火（選單）；換頁時夜色從點的地方暈開。
 // 首頁（body.w-home）：可以在地圖上走來走去，點地點，鏡頭衝進去就到了那個地方；
 //   還有人間地圖、師門圖、「在地圖上看」一章走過的路（?ch=章號）、所有地點、青丘之外。
 // 其他頁（body.w-page）：內容攤在一張紙上，背後是模糊的青丘，鏡頭停在跟這一頁有關的地方。
@@ -137,17 +137,7 @@
     if (isHome && route) route.mark();
   }
 
-  // ---------- 天色（跟著台灣的時間變） ----------
-  function sky() {
-    const h = Number(new Intl.DateTimeFormat('en-US', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Taipei' }).format(new Date()));
-    const name = h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 16 ? 'day' : h >= 16 && h < 19 ? 'dusk' : 'night';
-    body.dataset.sky = name;
-    const t = $('#w-time');
-    const words = { dawn: '天剛亮，初雪坡的燈還亮著', day: '青丘的白天，雲野的風鈴在響', dusk: '黃昏了，星燈巷要開始點燈', night: '夜裡的青丘，狐火特別亮' };
-    if (t) t.textContent = `${words[name]}・台灣時間 ${h} 點`;
-  }
-  sky();
-  setInterval(sky, 5 * 60 * 1000);
+  // ---------- 天色：網站的風格是「夜色仙俠」，青丘一直是夜裡（css/world.css 的 .world__sky） ----------
 
   // ---------- 滑鼠一動，遠近的東西分開移動（有景深） ----------
   // 只在首頁；直接改那幾層的 transform（不改整頁共用的變數，不然每一格畫面整頁都要重算），滑鼠停下來就不再算
@@ -158,7 +148,7 @@
     let busy = false;
     const para = $('.world__para');
     const clouds = $('.world__clouds');
-    const mark = $('.w-hero__mark');
+    const mark = $('.w-hero__art');
     const px = (v) => `${v.toFixed(1)}px`;
     function step() {
       tilt.x += (tx - tilt.x) * 0.08;
@@ -173,7 +163,7 @@
       } else {
         para.style.transform = `translate(${px(x * -14)}, ${px(y * -10)})`;
         clouds.style.transform = `translate(${px(x * -26)}, ${px(y * -18)})`;
-        if (mark) mark.style.transform = `translate(${px(x * 6)}, ${px(y * 4)})`;
+        if (mark) mark.style.transform = `translate(${px(x * -10)}, ${px(y * -6)})`;
       }
       busy = !done;
       if (busy) requestAnimationFrame(step);
@@ -185,29 +175,49 @@
     }, { passive: true });
   }
 
-  // ---------- 飄落的雪和櫻花 ----------
+  // ---------- 夜裡的雪、往上飄的金色狐火、幾片櫻花 ----------
   const canvas = $('.world__fall');
   const ctx = canvas.getContext('2d');
   let flakes = [];
+  // 發光的小點先畫好一張（每一格直接貼上去，不用每次重畫漸層）
+  function sprite(inner, outer) {
+    const c = document.createElement('canvas');
+    c.width = 32;
+    c.height = 32;
+    const g = c.getContext('2d');
+    const grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grd.addColorStop(0, inner);
+    grd.addColorStop(0.28, inner);
+    grd.addColorStop(0.5, outer);
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 32, 32);
+    return c;
+  }
+  const FIRE = sprite('#fff3cf', 'rgba(255, 196, 102, 0.55)');
+  const SNOW = sprite('#ffffff', 'rgba(210, 225, 255, 0.35)');
   function resize() {
-    const dpr = 1; // 花瓣和雪是會動的小點，用螢幕原本的解析度畫就夠了（高解析度要多畫好幾倍，會卡）
+    const dpr = 1; // 會動的小點，用螢幕原本的解析度畫就夠了（高解析度要多畫好幾倍，會卡）
     canvas.width = window.innerWidth * dpr;
     canvas.height = window.innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round((window.innerWidth < 720 ? 26 : 48) * (isHome ? 1 : 0.5));
+    const n = Math.round((window.innerWidth < 720 ? 28 : 52) * (isHome ? 1 : 0.5));
     flakes = Array.from({ length: n }, () => newFlake(true));
   }
   function newFlake(anywhere) {
-    const petal = Math.random() < 0.62;
+    const roll = Math.random();
+    const kind = roll < 0.3 ? 'fire' : roll < 0.88 ? 'snow' : 'petal';
+    const up = kind === 'fire'; // 狐火往上飄，雪和花往下落
     return {
-      petal,
+      kind,
       x: Math.random() * window.innerWidth,
-      y: anywhere ? Math.random() * window.innerHeight : -20,
-      r: petal ? 4 + Math.random() * 4 : 1.5 + Math.random() * 2.2,
-      vy: 0.35 + Math.random() * 0.6,
+      y: anywhere ? Math.random() * window.innerHeight : up ? window.innerHeight + 20 : -20,
+      r: kind === 'petal' ? 3.5 + Math.random() * 3 : kind === 'fire' ? 5 + Math.random() * 7 : 3 + Math.random() * 4,
+      vy: up ? -(0.18 + Math.random() * 0.35) : 0.3 + Math.random() * 0.55,
       sway: Math.random() * Math.PI * 2,
       spin: Math.random() * Math.PI,
-      a: 0.5 + Math.random() * 0.45,
+      a: kind === 'fire' ? 0.55 + Math.random() * 0.4 : 0.45 + Math.random() * 0.45,
+      blink: Math.random() * Math.PI * 2,
     };
   }
   function draw() {
@@ -217,24 +227,24 @@
       f.y += f.vy;
       f.sway += 0.012;
       f.spin += 0.01;
-      const x = f.x + Math.sin(f.sway) * 18 - mx * 30 * (f.r / 6); // 越大片的越近，滑鼠一動移得越多
-      ctx.globalAlpha = f.a;
-      if (f.petal) {
+      const x = f.x + Math.sin(f.sway) * 18 - mx * 30 * (f.r / 8); // 越大的越近，滑鼠一動移得越多
+      if (f.kind === 'petal') {
+        ctx.globalAlpha = f.a;
         ctx.save();
         ctx.translate(x, f.y);
         ctx.rotate(f.spin);
-        ctx.fillStyle = '#f6c2cf';
+        ctx.fillStyle = '#e9a9bd';
         ctx.beginPath();
         ctx.ellipse(0, 0, f.r, f.r * 0.62, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       } else {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+        f.blink += 0.03;
+        ctx.globalAlpha = f.kind === 'fire' ? f.a * (0.65 + 0.35 * Math.sin(f.blink)) : f.a;
+        const s = f.r * 2;
+        ctx.drawImage(f.kind === 'fire' ? FIRE : SNOW, x - f.r, f.y - f.r, s, s);
       }
-      if (f.y > window.innerHeight + 20) Object.assign(f, newFlake(false));
+      if (f.y > window.innerHeight + 24 || f.y < -24) Object.assign(f, newFlake(false));
     }
     ctx.globalAlpha = 1;
     if (!document.hidden) requestAnimationFrame(draw);
@@ -246,7 +256,7 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(draw); });
   }
 
-  // ---------- 換場景、換頁時的一滴墨 ----------
+  // ---------- 換場景、換頁時暈開的夜色 ----------
   const veil = $('#veil');
   function veilIn(x, y) {
     veil.style.setProperty('--vx', `${x}px`);
@@ -342,7 +352,7 @@
   const ring = $('#ring');
   const pageEntry = (id) => QQ.pages.find((p) => p.id === id);
   const MENU = [
-    { id: 'map', icon: 'map', label: '青丘地圖', href: 'index.html', go: 'map' },
+    { id: 'map', icon: 'map', label: '主畫面', href: 'index.html', go: 'map' },
     { id: 'people', icon: 'zhaozhao_hi', label: '青丘的人們', href: 'index.html#people', go: 'people' },
     ...['chapters', 'timeline', 'quotes', 'items', 'lore', 'au', 'music', 'merch'].map(pageEntry).filter(Boolean),
     { id: 'route', icon: 'location', label: '一章一章看', href: 'index.html?ch=0', go: 'route' },
@@ -724,6 +734,14 @@
     flyTo(M.width * 0.48, M.height * 0.42, 1.35);
     talk('走吧！點地圖上的狐火，或點我打開選單～', 3600);
   });
+  // 主選單的其他項目：人物誌、一章一章看、青丘之外；「更多」打開糯米的狐火串
+  hero.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]');
+    if (!b) return;
+    if (b.dataset.go === 'more') { openRing(); return; }
+    const r = b.getBoundingClientRect();
+    homeAction(b.dataset.go, r.left + r.width / 2, r.top + r.height / 2);
+  });
 
   // ---------- 在地圖上看一章（網址 ?ch=章號） ----------
   // 地圖上只亮這一章出現的地方，號碼是這一章 places 的順序；人間、師門的地方，點清單裡的名字會換過去那張地圖
@@ -860,7 +878,7 @@
   const intro = $('#w-intro');
   let seen = false;
   try { seen = sessionStorage.getItem('qq-intro') === '1'; } catch (e) { /* 存不了就每次都播 */ }
-  const heroAnims = '.w-hero__title span, .w-hero__seal, .w-hero__poem span, .w-enter';
+  const heroAnims = '.w-hero__art, .w-hero__panel > *, .w-menu__item';
   function greet() {
     setTimeout(() => { if (!askProgress()) talk('我是糯米！想去別的地方，就點我一下～', 4200); }, 2400);
   }

@@ -110,16 +110,25 @@
     </div>
   </header>
 
-  <!-- 首頁：整個畫面就是青丘（地圖、雲、狐火……都是 js/world.js 放上去的）。
-       右邊直排的「墨染櫻雪」和三行小字，下面一團會呼吸的狐火 -->
+  <!-- 首頁：夜裡的青丘（地圖、狐火、雪……都是 js/world.js 放上去的）。
+       像遊戲的主畫面：左邊金色的「墨染櫻雪」和主選單，右邊是月夜下的墨凌 -->
   <section class="w-hero" id="w-hero">
-    <div class="w-hero__mark">
-      <p class="w-hero__poem" aria-hidden="true"><span>北邊是松濤山</span><span>山腳下的初雪坡上</span><span>有一盞長年不熄的燈</span></p>
-      <h1 class="w-hero__title" aria-label="墨染櫻雪・青丘地圖"><span class="w-ink">墨</span><span class="w-ink">染</span><span class="w-sakura">櫻</span><span class="w-sakura">雪</span></h1>
-      <p class="w-hero__seal" aria-hidden="true"><span>青丘</span><span>地圖</span></p>
+    <figure class="w-hero__art" aria-hidden="true"><img src="images/characters/moling-full.webp" alt="" width="680" height="907"></figure>
+    <div class="w-hero__panel">
+      <p class="w-hero__kicker">九尾狐師徒・玄幻仙俠</p>
+      <h1 class="w-hero__title" aria-label="墨染櫻雪・青丘地圖"><span class="w-hero__ink">墨染</span><span class="w-hero__sakura">櫻雪</span></h1>
+      <p class="w-hero__sub" aria-hidden="true"><i></i>青丘地圖<i></i></p>
+      <nav class="w-menu" aria-label="主選單">
+        <button type="button" class="w-menu__item w-menu__item--main" id="w-enter">進入青丘</button>
+        <button type="button" class="w-menu__item" data-go="people">人物誌</button>
+        <a class="w-menu__item" href="chapters.html">章節卷軸</a>
+        <button type="button" class="w-menu__item" data-go="route">一章一章看</button>
+        <a class="w-menu__item" href="music.html">樂曲</a>
+        <button type="button" class="w-menu__item" data-go="outside">青丘之外</button>
+        <button type="button" class="w-menu__item w-menu__item--more" data-go="more">更多</button>
+      </nav>
+      <p class="w-hero__poem">北邊是松濤山，山腳下的初雪坡上，有一盞長年不熄的燈。</p>
     </div>
-    <button type="button" class="w-enter" id="w-enter"><span class="w-enter__fire" aria-hidden="true"></span>走進青丘</button>
-    <p class="w-hero__time" id="w-time"></p>
   </section>
 
   <!-- 在人間地圖、師門圖的時候，上面寫現在在哪 -->
@@ -148,7 +157,7 @@
     <div id="outside-footer"></div>
   </div>
 
-  <!-- 開場：一滴墨暈開，寫出「墨染櫻雪」，蓋上印章（每個分頁只播一次） -->
+  <!-- 開場：夜裡亮起一團狐火，寫出「墨染櫻雪」，蓋上印章（每個分頁只播一次） -->
   <div class="w-intro" id="w-intro" hidden>
     <div class="w-intro__ink"></div>
     <p class="w-intro__title" aria-hidden="true"><span>墨</span><span>染</span><span>櫻</span><span>雪</span></p>
