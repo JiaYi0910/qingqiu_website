@@ -150,22 +150,39 @@
   setInterval(sky, 5 * 60 * 1000);
 
   // ---------- 滑鼠一動，遠近的東西分開移動（有景深） ----------
-  if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+  // 只在首頁；直接改那幾層的 transform（不改整頁共用的變數，不然每一格畫面整頁都要重算），滑鼠停下來就不再算
+  const tilt = { x: 0, y: 0 }; // 滑鼠在畫面上的哪裡（-1～1），飄落的花瓣也會看
+  if (isHome && !reduce && window.matchMedia('(pointer: fine)').matches) {
     let tx = 0;
     let ty = 0;
-    let cx = 0;
-    let cy = 0;
+    let busy = false;
+    const para = $('.world__para');
+    const clouds = $('.world__clouds');
+    const mark = $('.w-hero__mark');
+    const px = (v) => `${v.toFixed(1)}px`;
+    function step() {
+      tilt.x += (tx - tilt.x) * 0.08;
+      tilt.y += (ty - tilt.y) * 0.08;
+      const done = Math.abs(tx - tilt.x) < 0.003 && Math.abs(ty - tilt.y) < 0.003;
+      if (done) { tilt.x = tx; tilt.y = ty; }
+      const { x, y } = tilt;
+      if (body.classList.contains('in-scene')) {
+        // 背後的地圖是模糊的，不動它；只讓那幅畫跟著滑鼠轉一點點
+        const art = $('.scene__painting');
+        if (art) art.style.transform = `perspective(900px) rotateY(${(x * -5).toFixed(2)}deg) rotateX(${(y * 4).toFixed(2)}deg)`;
+      } else {
+        para.style.transform = `translate(${px(x * -14)}, ${px(y * -10)})`;
+        clouds.style.transform = `translate(${px(x * -26)}, ${px(y * -18)})`;
+        if (mark) mark.style.transform = `translate(${px(x * 6)}, ${px(y * 4)})`;
+      }
+      busy = !done;
+      if (busy) requestAnimationFrame(step);
+    }
     window.addEventListener('pointermove', (e) => {
       tx = (e.clientX / window.innerWidth) * 2 - 1;
       ty = (e.clientY / window.innerHeight) * 2 - 1;
-    });
-    (function ease() {
-      cx += (tx - cx) * 0.06;
-      cy += (ty - cy) * 0.06;
-      body.style.setProperty('--mx', cx.toFixed(3));
-      body.style.setProperty('--my', cy.toFixed(3));
-      requestAnimationFrame(ease);
-    })();
+      if (!busy) { busy = true; requestAnimationFrame(step); }
+    }, { passive: true });
   }
 
   // ---------- 飄落的雪和櫻花 ----------
@@ -173,7 +190,7 @@
   const ctx = canvas.getContext('2d');
   let flakes = [];
   function resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = 1; // 花瓣和雪是會動的小點，用螢幕原本的解析度畫就夠了（高解析度要多畫好幾倍，會卡）
     canvas.width = window.innerWidth * dpr;
     canvas.height = window.innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -195,7 +212,7 @@
   }
   function draw() {
     ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    const mx = parseFloat(body.style.getPropertyValue('--mx')) || 0;
+    const mx = tilt.x;
     for (const f of flakes) {
       f.y += f.vy;
       f.sway += 0.012;

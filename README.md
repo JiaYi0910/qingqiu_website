@@ -112,6 +112,8 @@ GitHub 的排程留著當備援：電腦那天沒開，晚上還是會補上。
 - **糯米**在左下角當嚮導：點她會升起一串狐火，就是網站的選單（`world.js` 裡的 `MENU`，加新頁時記得加進去）。第一次來、還沒選讀到哪裡，她會問一聲。
 - 換頁時有一滴墨暈開（`js/veil.js` + `world.js`）；音樂在播的時候換頁交給播放器，音樂不會斷。
 - 每一頁要有：`<head>` 裡的 `css/world.css` 和 `js/veil.js`，`body` 的 `class="w-body w-page"`，最後載入 `js/data/map.js` 和 `js/world.js`。
+- **不要讓它變卡**：會一直動的東西不要用 `filter: blur`、`drop-shadow`、`backdrop-filter`、`mix-blend-mode`；不要每一格畫面去改 `body` 上的 CSS 變數（整頁都要重算）。
+  動畫盡量只動 `transform` 和 `opacity`。背景模糊的時候（內容頁、走進場景）裡面的東西都停下來；滑鼠景深只在首頁、直接改那幾層的 `transform`。
 
 **讓 Google 找得到**：
 - 每一頁的 `<title>`、`description`、`canonical` 都不一樣；地點頁由 `js/place.js` 的 `setSeo()` 依 `?id=` 設定，只用不劇透的介紹（`safe` 或序章就出現的地點）。
