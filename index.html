@@ -14,7 +14,7 @@
   <meta name="google-site-verification" content="wz6zzFFgLpm4GCzlkE5zV17Rg-Kg8AMzxUGJoqTALtc">
   <meta name="author" content="昭昭⋆.˚✮">
   <meta name="copyright" content="© 2026 昭昭⋆.˚✮《墨染櫻雪》，版權所有，請勿轉載">
-  <meta name="theme-color" content="#b9556f">
+  <meta name="theme-color" content="#f8f3e8">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="墨染櫻雪・青丘地圖">
   <meta property="og:title" content="墨染櫻雪｜青丘地圖・角色、地點與故事">
@@ -32,9 +32,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/world.css">
-  <script src="js/veil.js"></script>
+  <link rel="preload" as="image" href="images/v2/hero.webp" media="(min-width: 900px)" type="image/webp">
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/world.css?v=2">
+  <script src="js/boot.js?v=2"></script>
+  <!-- defer：先開始下載，等頁面排好再照順序執行；順序不能換 -->
+  <script defer src="js/data/places.js?v=2"></script>
+  <script defer src="js/data/characters.js?v=2"></script>
+  <script defer src="js/data/chapters.js?v=2"></script>
+  <script defer src="js/data/map.js?v=2"></script>
+  <script defer src="js/data/updates.js?v=2"></script>
+  <script defer src="js/data/music.js?v=2"></script>
+  <script defer src="js/common.js?v=2"></script>
+  <script defer src="js/player.js?v=2"></script>
+  <script defer src="js/guide.js?v=2"></script>
+  <script defer src="js/world.js?v=2"></script>
   <!-- 結構化資料（給 Google 看）：這個網站是《墨染櫻雪》的設定網站，小說在 KadoKado -->
   <script type="application/ld+json">
 {
@@ -102,79 +114,99 @@
   }
   </script>
 </head>
-<body class="w-body w-home" data-page="map" data-no-progress>
-  <!-- 開場：夜裡亮起一團狐火，寫出「墨染櫻雪」，蓋上印章（每個分頁只播一次；要不要播由 js/veil.js 在 <head> 決定，放在最前面才會比主畫面先出來） -->
-  <div class="w-intro" id="w-intro">
-    <div class="w-intro__ink"></div>
-    <p class="w-intro__title" aria-hidden="true"><span>墨</span><span>染</span><span>櫻</span><span>雪</span></p>
-    <p class="w-intro__seal" aria-hidden="true"><span>青丘</span><span>地圖</span></p>
-    <button type="button" class="w-intro__skip">跳過</button>
+<body data-page="home">
+  <!-- 開場：第一次來才播，隨時可以跳過；要不要播由 js/boot.js 在 <head> 決定。動畫都在 css 裡，程式沒載好也會自己播完 -->
+  <div class="intro" id="intro">
+    <img class="intro__fire" src="images/v2/i-foxfire-pink.webp" alt="" width="160" height="160">
+    <p class="intro__title" aria-hidden="true"><span>墨</span><span>染</span><span>櫻</span><span>雪</span></p>
+    <p class="intro__sub" aria-hidden="true">青丘地圖</p>
+    <button type="button" class="btn btn--ghost">跳過</button>
   </div>
 
+  <a class="skip" href="#home">跳到內容</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="index.html"><span class="brand-title">墨染櫻雪</span><span class="brand-sub">青丘地圖</span></a>
-      <nav class="site-nav" aria-label="網站"></nav>
+      <a class="brand" href="index.html">墨染櫻雪・青丘地圖</a>
+      <nav class="site-nav" aria-label="網站">
+        <a href="index.html#places">地點</a> <a href="characters.html">人物誌</a> <a href="chapters.html">章節卷軸</a> <a href="timeline.html">時間軸</a> <a href="quotes.html">名句</a> <a href="items.html">信物</a> <a href="lore.html">小百科</a> <a href="music.html">樂曲</a> <a href="au.html">番外</a> <a href="merch.html">周邊設計</a>
+      </nav>
     </div>
   </header>
 
-  <!-- 首頁：夜裡的青丘（地圖、狐火、雪……都是 js/world.js 放上去的）。
-       像遊戲的主畫面：左邊金色的「墨染櫻雪」和主選單，右邊是月夜下的墨凌 -->
-  <section class="w-hero" id="w-hero">
-    <figure class="w-hero__art" aria-hidden="true"><img src="images/characters/moling-full.webp" alt="" width="680" height="907"></figure>
-    <div class="w-hero__panel">
-      <p class="w-hero__kicker">九尾狐師徒・玄幻仙俠</p>
-      <h1 class="w-hero__title" aria-label="墨染櫻雪・青丘地圖"><span class="w-hero__ink">墨染</span><span class="w-hero__sakura">櫻雪</span></h1>
-      <p class="w-hero__sub" aria-hidden="true"><i></i>青丘地圖<i></i></p>
-      <nav class="w-menu" aria-label="主選單">
-        <button type="button" class="w-menu__item w-menu__item--main" id="w-enter">進入青丘</button>
-        <button type="button" class="w-menu__item" data-go="people">人物誌</button>
-        <a class="w-menu__item" href="chapters.html">章節卷軸</a>
-        <button type="button" class="w-menu__item" data-go="route">一章一章看</button>
-        <a class="w-menu__item" href="music.html">樂曲</a>
-        <button type="button" class="w-menu__item" data-go="outside">青丘之外</button>
-        <button type="button" class="w-menu__item w-menu__item--more" data-go="more">更多</button>
-      </nav>
-      <p class="w-hero__poem">北邊是松濤山，山腳下的初雪坡上，有一盞長年不熄的燈。</p>
+  <main id="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="wrap hero__in">
+        <div class="hero__text">
+          <p class="hero__kicker">九尾狐師徒・玄幻仙俠</p>
+          <h1 class="hero__title" id="hero-title"><span class="hero__name"><span class="ink">墨染</span><span class="sakura">櫻雪</span></span><span class="hero__sub">青丘地圖</span></h1>
+          <p class="hero__poem">北邊是松濤山，山腳下的初雪坡上，<br>有一盞長年不熄的燈。</p>
+          <p class="hero__cta"><a class="btn btn--big" href="index.html#map">進入青丘</a><a class="btn btn--big btn--ghost" href="characters.html">人物誌</a></p>
+          <p class="read-line" id="hero-read"></p>
+        </div>
+        <figure class="hero__art"><img src="images/characters/moling-full.webp" alt="墨凌" width="680" height="1020" data-full="images/characters/moling-full.webp" data-caption="墨凌"></figure>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="section" aria-labelledby="gates-title">
+        <h2 id="gates-title">從哪裡開始逛</h2>
+        <div class="gates">
+          <a class="gate gate--map" href="index.html#map"><img class="gate__pic" src="images/v2/map-small.webp" alt="" width="768" height="512" loading="lazy"><span><strong>青丘地圖</strong><span>點狐火，走進初雪坡、星燈巷和雲野</span></span></a>
+          <a class="gate" href="characters.html"><img class="art" src="images/v2/i-sakura.webp" alt="" width="160" height="160" loading="lazy"><span><strong>人物誌</strong><span>昭昭、墨凌、糯米，還有大家</span></span></a>
+          <a class="gate" href="chapters.html"><img class="art" src="images/v2/i-open-book.webp" alt="" width="160" height="160" loading="lazy"><span><strong>章節卷軸</strong><span>從序章到終章，兩條線交錯著看</span></span></a>
+          <a class="gate" href="index.html?ch=0"><img class="art" src="images/v2/i-compass.webp" alt="" width="160" height="160" loading="lazy"><span><strong>一章一章看</strong><span>在地圖上，跟著每一章走過的路</span></span></a>
+          <a class="gate" href="music.html"><img class="art" src="images/v2/i-lantern.webp" alt="" width="160" height="160" loading="lazy"><span><strong>樂曲</strong><span>〈霜痕〉和〈溯雪〉，邊逛邊聽</span></span></a>
+          <a class="gate" href="index.html#outside"><img class="art" src="images/v2/i-cloud-ferry.webp" alt="" width="160" height="160" loading="lazy"><span><strong>青丘之外</strong><span>小說、Discord，和昭昭的其他地方</span></span></a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="views-title">
+        <h2 id="views-title">青丘的風景</h2>
+        <p class="section__lead">六張風景畫，挑一張喜歡的，從那裡開始逛。每個地方真正的位置，看青丘地圖。</p>
+        <div class="views">
+          <a class="view" href="index.html?place=chuxuepo"><img src="images/v2/r-north-snow.webp" alt="" width="508" height="508" loading="lazy"><span class="view__text"><strong>北雪</strong><span>從初雪坡開始</span></span></a>
+          <a class="view" href="index.html?place=songtaoshan"><img src="images/v2/r-jade-peaks.webp" alt="" width="508" height="508" loading="lazy"><span class="view__text"><strong>主峰</strong><span>從松濤山開始</span></span></a>
+          <a class="view" href="index.html?place=cuihu"><img src="images/v2/r-emerald-lake.webp" alt="" width="508" height="508" loading="lazy"><span class="view__text"><strong>翠湖</strong><span>從翠湖開始</span></span></a>
+          <a class="view" href="index.html?place=donghai"><img src="images/v2/r-eastern-sea.webp" alt="" width="508" height="508" loading="lazy"><span class="view__text"><strong>東海</strong><span>從東海開始</span></span></a>
+          <a class="view" href="index.html?place=nanbian-yinglin"><img src="images/v2/r-south-sakura.webp" alt="" width="508" height="508" loading="lazy"><span class="view__text"><strong>南櫻</strong><span>從南邊的櫻林開始</span></span></a>
+          <a class="view" href="index.html?place=yunqidu"><img src="images/v2/r-cloud-ferry.webp" alt="" width="508" height="508" loading="lazy"><span class="view__text"><strong>雲海</strong><span>從雲棲渡開始</span></span></a>
+        </div>
+      </section>
+
+      <section class="section" id="people" aria-labelledby="people-title">
+        <h2 id="people-title">青丘的人們</h2>
+        <p class="section__lead">青丘初雪坡的師門裡，有一隻最笨的小狐狸、一個很會管人的師兄，後來，還有一隻在雪窩裡撿到的小毛球。</p>
+        <div class="people" id="people-list"></div>
+        <p><a class="btn btn--ghost" href="characters.html">所有角色和關係圖</a></p>
+      </section>
+
+      <section class="section" id="places" aria-labelledby="places-title">
+        <h2 id="places-title">所有地點</h2>
+        <p class="section__lead">青丘、雲野，還有霧外面的人間。點名字走進去。</p>
+        <!-- 這份清單是給沒有開 JavaScript 的人看的，由 tools/make_sitemap.mjs 產生；平常會換成 js/world.js 畫的（會照讀到的章節標記） -->
+        <div class="places" id="places-list">
+          <section><h3>青丘</h3><ul><li><a href="place.html?id=chuxuepo">初雪坡</a></li><li><a href="place.html?id=songtaoshan">松濤山</a></li><li><a href="place.html?id=qingqiu-zhidian">青丘之巔</a></li><li><a href="place.html?id=baiyuetai">拜月台</a></li><li><a href="place.html?id=leijietai">雷劫台</a></li><li><a href="place.html?id=shiqingxia">石磬峽</a></li><li><a href="place.html?id=yuejianyuan">月見原</a></li><li><a href="place.html?id=xingdengxiang">星燈巷</a></li><li><a href="place.html?id=daoxiangli">稻香里</a></li><li><a href="place.html?id=yunqidu">雲棲渡</a></li><li><a href="place.html?id=nanbian-yinglin">南邊的櫻林</a></li><li><a href="place.html?id=gujingcun">古井村</a></li><li><a href="place.html?id=shanchaling">山茶嶺</a></li><li><a href="place.html?id=xiawuquan">霞霧泉</a></li><li><a href="place.html?id=zhaoxiaan">朝霞岸</a></li><li><a href="place.html?id=cuihu">翠湖</a></li><li><a href="place.html?id=beichendao">北辰島</a></li><li><a href="place.html?id=cuihulin">翠湖林</a></li><li><a href="place.html?id=yinghuoxi">螢火溪</a></li><li><a href="place.html?id=tingyuting">聽雨亭</a></li><li><a href="place.html?id=guhuaizhen">古槐鎮</a></li><li><a href="place.html?id=donghai">東海</a></li><li><a href="place.html?id=chaoyinwan">潮音灣</a></li><li><a href="place.html?id=fubeijiao">浮貝礁</a></li><li><a href="place.html?id=mailangtian">麥浪田</a></li><li><a href="place.html?id=fenglinggu">風鈴谷</a></li></ul></section>
+          <section><h3>雲野</h3><ul><li><a href="place.html?id=yunye">雲野</a></li><li><a href="place.html?id=zhaozhao-jia">昭昭的家</a></li><li><a href="place.html?id=taolin">桃林</a></li><li><a href="place.html?id=jinghu">鏡湖</a></li><li><a href="place.html?id=zhuyingpo">竹影坡</a></li></ul></section>
+          <section><h3>人間</h3><ul><li><a href="place.html?id=liuduzhen">柳渡鎮</a></li><li><a href="place.html?id=sangxi">桑溪</a></li><li><a href="place.html?id=xinghuacun">杏花村</a></li><li><a href="place.html?id=jingcheng">京城</a></li><li><a href="place.html?id=liehu-xiaowu">獵戶小屋</a></li></ul></section>
+          <section><h3>遠方</h3><ul><li><a href="place.html?id=beifang-bingyuan">北方冰原</a></li></ul></section>
+        </div>
+      </section>
+
+      <section class="section" id="outside" aria-labelledby="outside-title">
+        <h2 id="outside-title">青丘之外</h2>
+        <p class="section__lead">《墨染櫻雪》是昭昭⋆.˚✮寫的九尾狐師徒原創小說，在 KadoKado 完結了。這裡是小說的設定網站：地圖、角色、章節、信物，有防劇透。</p>
+        <div id="links"></div>
+        <noscript><p><a href="https://www.kadokado.com.tw/book/92097">在 KadoKado 讀《墨染櫻雪》</a></p></noscript>
+        <div class="updates" id="updates"></div>
+      </section>
     </div>
-  </section>
+  </main>
 
-  <!-- 在人間地圖、師門圖的時候，上面寫現在在哪 -->
-  <p class="w-mapname" id="w-mapname" hidden></p>
+  <!-- 青丘地圖：蓋滿畫面的那一層，內容都由 js/world.js 放進來 -->
+  <section class="qmap" id="qmap" aria-label="青丘地圖" hidden></section>
 
-  <!-- 在地圖上看一章（?ch=章號）：右邊一卷路線 -->
-  <aside class="w-route" id="w-route" hidden aria-live="polite"></aside>
+  <footer class="site-footer"><p class="site-footer__back">《墨染櫻雪》青丘地圖・昭昭的小說世界</p></footer>
 
-  <!-- 場景：走進一個地方（或青丘的人們、所有地點、青丘之外）之後，整個畫面就是那裡 -->
-  <section class="scene" id="scene" hidden aria-labelledby="scene-name">
-    <div class="scene__bg" aria-hidden="true"></div>
-    <div class="scene__shade" aria-hidden="true"></div>
-    <button type="button" class="scene__back" id="scene-back"><span aria-hidden="true">↩</span> 回到地圖</button>
-    <div class="scene__stage">
-      <figure class="scene__painting" id="scene-painting"></figure>
-      <div class="scene__text" id="scene-text"></div>
-      <h2 class="scene__name" id="scene-name"></h2>
-    </div>
-  </section>
-
-  <!-- 青丘之外：外面的連結、最近更新、著作權（打開「青丘之外」場景時才搬進去） -->
-  <div class="w-outside" id="outside" hidden>
-    <p>《墨染櫻雪》是昭昭⋆.˚✮寫的九尾狐師徒原創小說，在 KadoKado 完結了。這裡是小說的設定網站：地圖、角色、章節、信物，有防劇透。</p>
-    <div id="links"></div>
-    <section class="w-updates" id="updates" aria-label="最近更新"></section>
-    <div id="outside-footer"></div>
-  </div>
-
-  <footer class="site-footer">《墨染櫻雪》青丘地圖・昭昭的小說世界</footer>
-
-  <script src="js/data/places.js"></script>
-  <script src="js/data/characters.js"></script>
-  <script src="js/data/chapters.js"></script>
-  <script src="js/data/map.js"></script>
-  <script src="js/data/updates.js"></script>
-  <script src="js/data/music.js"></script>
-  <script src="js/common.js"></script>
-  <script src="js/player.js"></script>
-  <script src="js/world.js"></script>
 </body>
 </html>

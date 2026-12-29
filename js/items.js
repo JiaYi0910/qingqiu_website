@@ -33,7 +33,7 @@
   function itemHtml(it) {
     const first = QQ.itemFirst(it);
     const last = QQ.itemLast(it);
-    const title = `<h2>${QQ.icon(it.icon, 'icon--big')}${QQ.esc(it.name)}</h2>`;
+    const title = `<h2>${QQ.icon(it.icon)}${QQ.esc(it.name)}</h2>`;
     const full = `${imgHtml(it)}<div class="item__body">${title}${detailHtml(it)}</div>`;
     // 讀完它的整個故事：全部顯示
     if (QQ.isRead(last)) return `<article class="item" id="${it.id}">${full}</article>`;
@@ -49,13 +49,9 @@
   document.addEventListener('DOMContentLoaded', () => {
     const known = QQ.items.filter((it) => QQ.isRead(QQ.itemFirst(it)));
     const unknown = QQ.items.length - known.length;
-    document.getElementById('item-index').innerHTML = known.map((it) =>
-      `<a class="chip" href="#${it.id}">${QQ.icon(it.icon)}${QQ.esc(it.name)}</a>`).join('')
-      + (unknown ? `<span class="chip chip--muted">${QQ.icon('lock')}還有 ${unknown} 樣你還沒讀到</span>` : '');
+    document.getElementById('toc').innerHTML = QQ.tocHtml(known.map((it) => ({ id: it.id, label: it.name, icon: it.icon })), '信物')
+      + (unknown ? `<p class="toc__later">${QQ.art('spoiler-lock')}還有 ${unknown} 樣你還沒讀到</p>` : '');
     document.getElementById('items').innerHTML = QQ.items.map(itemHtml).join('');
-    if (location.hash) {
-      const t = document.getElementById(QQ.hashId());
-      if (t) t.scrollIntoView();
-    }
+    QQ.openHash();
   });
 })();

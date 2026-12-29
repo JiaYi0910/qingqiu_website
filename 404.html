@@ -16,19 +16,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/world.css">
-  <script src="js/veil.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=2">
+  <script src="js/boot.js?v=2"></script>
+  <!-- defer：先開始下載，等頁面排好再照順序執行；順序不能換 -->
+  <script defer src="js/data/chapters.js?v=2"></script>
+  <script defer src="js/data/map.js?v=2"></script>
+  <script defer src="js/common.js?v=2"></script>
+  <script defer src="js/guide.js?v=2"></script>
 </head>
-<body class="w-body w-page" data-page="404" data-no-progress>
+<body data-page="404" data-no-player>
+  <a class="skip" href="#main">跳到內容</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="index.html"><span class="brand-title">墨染櫻雪</span><span class="brand-sub">青丘地圖</span></a>
-      <nav class="site-nav" aria-label="網站"></nav>
+      <a class="brand" href="index.html">墨染櫻雪・青丘地圖</a>
+      <nav class="site-nav" aria-label="網站">
+        <a href="index.html#places">地點</a> <a href="characters.html">人物誌</a> <a href="chapters.html">章節卷軸</a> <a href="timeline.html">時間軸</a> <a href="quotes.html">名句</a> <a href="items.html">信物</a> <a href="lore.html">小百科</a> <a href="music.html">樂曲</a> <a href="au.html">番外</a> <a href="merch.html">周邊設計</a>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <div class="lost">
       <div class="lost__foxes">
         <img src="images/icons/zhaozhao_what.webp" alt="">
@@ -38,17 +45,13 @@
       <h1>迷路了嗎？</h1>
       <p>這裡什麼都沒有，只有一片白茫茫的霧。<br>昭昭說：「要跟緊我，不准亂跑。」</p>
       <div class="lost__actions">
-        <a class="btn" href="index.html">回青丘地圖</a>
+        <a class="btn" href="index.html#map">回青丘地圖</a>
         <a class="btn btn--ghost" href="chapters.html">看章節</a>
       </div>
     </div>
   </main>
 
-  <footer class="site-footer"><a href="index.html">← 回青丘地圖</a></footer>
+  <footer class="site-footer"><p class="site-footer__back"><a href="index.html#map">回青丘地圖</a></p></footer>
 
-  <script src="js/data/chapters.js"></script>
-  <script src="js/data/map.js"></script>
-  <script src="js/common.js"></script>
-  <script src="js/world.js"></script>
 </body>
 </html>

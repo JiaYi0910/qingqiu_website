@@ -22,32 +22,28 @@
   function portraitHtml(c) {
     let p = c.portrait;
     if (c.portraitBefore && !QQ.isRead(c.portraitBefore.level)) p = c.portraitBefore;
-    if (!p) return `<div class="portrait portrait--blank" aria-hidden="true">${QQ.esc(c.name)}</div>`;
+    if (!p) return '';
     // 角色設定圖：圖片下面一顆按鈕，點了看大圖
     let sheet = '';
     if (c.sheet) {
       const btn = `<button type="button" class="sheet-btn" data-full="${QQ.esc(c.sheet.src)}" data-caption="">${QQ.icon('name_tag')}角色設定圖</button>`;
       sheet = QQ.guard(c.sheet.spoiler || 0, btn, 'inline', `角色設定圖（${QQ.chapterLabel(c.sheet.spoiler || 0)}）`);
     }
-    return `<div class="portrait"><img src="${QQ.esc(p.src)}" data-full="${QQ.esc(p.full || p.src)}" alt="${QQ.esc(p.caption)}" data-caption="">${sheet}</div>`;
+    return `<div class="char__pic"><img src="${QQ.esc(p.src)}" data-full="${QQ.esc(p.full || p.src)}" alt="${QQ.esc(p.caption)}" data-caption="">${sheet}</div>`;
   }
 
   function charHtml(c) {
     const chapters = QQ.chaptersWith(c.id);
     let inner = '';
     if (c.banner) {
-      inner += `<img class="char-banner" src="${QQ.esc(c.banner.src)}" data-full="${QQ.esc(c.banner.src)}" alt="${QQ.esc(c.banner.caption)}" data-caption="">`;
+      inner += `<img class="char__banner" src="${QQ.esc(c.banner.src)}" data-full="${QQ.esc(c.banner.src)}" alt="${QQ.esc(c.banner.caption)}的橫幅" data-caption="" loading="lazy">`;
     }
-    inner += `<div class="char-head">${portraitHtml(c)}<div>`;
-    inner += `<h2>${QQ.esc(c.name)}${QQ.icon(c.icon, 'icon--big icon--after')}</h2><p class="char-tagline">${QQ.esc(c.tagline)}</p>`;
+    inner += `<div class="char__head">${portraitHtml(c)}<div class="char__info">`;
+    inner += `<h2>${QQ.esc(c.name)}${QQ.icon(c.icon)}</h2><p class="char__line">${QQ.esc(c.tagline)}</p>`;
     inner += factsHtml(c);
     inner += `<div class="prose">${QQ.paras(c.body)}</div>`;
     inner += (c.quotes || []).map(QQ.quoteHtml).join('');
-    inner += '</div></div>';
-    if ((c.stickers || []).length) {
-      inner += `<h3>表情貼</h3><ul class="stickers">${c.stickers.map(([file, name]) =>
-        `<li><img src="images/icons/${QQ.esc(file)}.webp" alt="${QQ.esc(name)}" title="${QQ.esc(name)}" loading="lazy" width="72" height="72"><span>${QQ.esc(name)}</span></li>`).join('')}</ul>`;
-    }
+    inner += '</div></div><div class="char__more">';
     if ((c.images || []).length) {
       inner += `<h3>插畫</h3><div class="gallery">${c.images.map((im) => QQ.figureHtml(im, true)).join('')}</div>`;
     }
@@ -57,9 +53,14 @@
     if (chapters.length) {
       inner += `<h3>出場章節（讀到的有 ${chapters.length} 章）</h3><div class="chips">${chapters.map((ch) => QQ.chapterChip(ch.no, true)).join('')}</div>`;
     }
+    if ((c.stickers || []).length) {
+      inner += `<h3>表情貼</h3><ul class="stickers">${c.stickers.map(([file, name]) =>
+        `<li><img src="images/icons/${QQ.esc(file)}.webp" alt="" loading="lazy" width="72" height="72"><span>${QQ.esc(name)}</span></li>`).join('')}</ul>`;
+    }
+    inner += '</div>';
     const first = QQ.charFirst(c.id);
     const body = appeared(c) ? inner : QQ.guard(first, inner, 'card', `${QQ.chapterLabel(first)}登場的人`);
-    return `<article class="char" id="${c.id}" style="--c:${c.color}">${body}</article>`;
+    return `<article class="char" id="${c.id}" data-kind="main" data-name="${appeared(c) ? QQ.esc(c.name) : ''}" style="--c:${c.color}">${body}</article>`;
   }
 
   // 關係圖：用 SVG 畫，頭像可以點；還沒出場的人和還沒讀到的關係不畫
@@ -107,13 +108,14 @@
     const pics = [c.portrait, ...(c.images || [])].filter(Boolean);
     if (!pics.length) return '';
     const img = (im) => `<img src="${QQ.esc(im.src)}" data-full="${QQ.esc(im.full || im.src)}" data-caption="${QQ.esc(im.caption)}" alt="${QQ.esc(im.caption)}" loading="lazy">`;
-    if (pics.length === 1) return `<div class="minor-pics">${img(pics[0])}</div>`;
+    if (pics.length === 1) return `<div class="minor__pics">${img(pics[0])}</div>`;
     const tabs = pics.map((im, i) => {
       const label = QQ.esc(im.caption.replace(c.name, '').replace(/的$/, '') || im.caption);
       const locked = !QQ.isRead(QQ.imageLevel(im));
-      return `<button type="button" class="pic-tab" data-i="${i}" aria-pressed="${i === 0}"${locked ? ` data-locked="${QQ.esc(QQ.chapterLabel(QQ.imageLevel(im)))}"` : ''}>${locked ? QQ.icon('lock') : ''}${label}</button>`;
+      // 還沒讀到的圖：按鈕只寫是哪一章的，點開才換成圖說
+      return `<button type="button" class="pic-tab" data-i="${i}" aria-pressed="${i === 0}">${locked ? `${QQ.art('spoiler-lock')}只看${QQ.chapterLabel(QQ.imageLevel(im))}的圖<template>${label}</template>` : label}</button>`;
     }).join('');
-    return `<div class="minor-pics minor-pics--tabs">${pics.map((im, i) => `<div class="pic-pane"${i ? ' hidden' : ''}>${img(im)}</div>`).join('')}
+    return `<div class="minor__pics minor__pics--tabs">${pics.map((im, i) => `<div class="pic-pane"${i ? ' hidden' : ''}>${QQ.isRead(QQ.imageLevel(im)) ? img(im) : `<template>${img(im)}</template>`}</div>`).join('')}
       <div class="pic-tabs" role="group" aria-label="切換圖片">${tabs}</div></div>`;
   }
 
@@ -121,22 +123,24 @@
     const chapters = QQ.chaptersWith(c.id);
     const first = QQ.charFirst(c.id);
     const inner = `${minorPics(c)}
-      <h3 style="display:flex;align-items:center;gap:8px">${QQ.avatarHtml(c, 'sm')}${QQ.esc(c.name)}${QQ.icon(c.icon)}</h3>
+      <h3>${QQ.avatarHtml(c, 'sm')}${QQ.esc(c.name)}${QQ.icon(c.icon)}</h3>
       ${QQ.guard(c.level || 0, `<p>${QQ.esc(c.tagline)}</p>`)}
       <div class="chips">${(c.places || []).map(QQ.placeChip).join('')}</div>
-      ${chapters.length ? `<p style="margin:8px 0 0;font-size:.85rem">出場：${chapters.map((ch) => `<a href="${QQ.chapterHref(ch.no)}">${QQ.chapterLabel(ch.no)}</a>`).join('、')}</p>` : ''}`;
+      ${chapters.length ? `<p class="minor__ch">出場：${chapters.map((ch) => `<a href="${QQ.chapterHref(ch.no)}">${QQ.chapterLabel(ch.no)}</a>`).join('、')}</p>` : ''}`;
     const body = appeared(c) ? inner : QQ.guard(first, inner, 'card', `${QQ.chapterLabel(first)}登場的人`);
-    return `<div class="spot-box minor" id="${c.id}" style="--c:${c.color}">${body}</div>`;
+    return `<div class="card minor" id="${c.id}" data-kind="minor" data-name="${appeared(c) ? QQ.esc(c.name) : ''}" style="--c:${c.color}">${body}</div>`;
   }
 
   function setupPicTabs(root) {
     root.addEventListener('click', (e) => {
       const tab = e.target.closest('.pic-tab');
       if (!tab) return;
-      const box = tab.closest('.minor-pics--tabs');
-      if (tab.dataset.locked && !confirm(`這張圖有${tab.dataset.locked}的內容，還是要看嗎？`)) return;
-      delete tab.dataset.locked;
-      tab.querySelector('.icon')?.remove();
+      const box = tab.closest('.minor__pics--tabs');
+      const tpl = tab.querySelector('template');
+      if (tpl) tab.textContent = tpl.content.textContent;
+      const pane = box.querySelectorAll('.pic-pane')[Number(tab.dataset.i)];
+      const hid = pane.querySelector('template');
+      if (hid) { hid.replaceWith(hid.content); QQ.enhance(pane); }
       const i = Number(tab.dataset.i);
       box.querySelectorAll('.pic-pane').forEach((p, j) => { p.hidden = j !== i; });
       box.querySelectorAll('.pic-tab').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
@@ -146,17 +150,49 @@
   document.addEventListener('DOMContentLoaded', () => {
     const main = QQ.characters.filter((c) => !c.minor);
     const minor = QQ.characters.filter((c) => c.minor);
-    document.getElementById('relations').innerHTML = relationsSvg();
+    const rel = document.getElementById('relations');
+    rel.innerHTML = relationsSvg();
+    rel.scrollLeft = (rel.scrollWidth - rel.clientWidth) / 2; // 手機放不下整張，先停在中間
+    const all = main.concat(minor);
+    // 上面的名單：只列已經登場的人
     const picker = document.getElementById('char-picker');
-    picker.innerHTML = main.filter(appeared).map((c) =>
-      `<a href="#${c.id}">${QQ.avatarHtml(c)}<span>${QQ.esc(c.name)}</span></a>`).join('');
+    picker.innerHTML = all.filter(appeared).map((c) =>
+      `<a href="#${c.id}" data-kind="${c.minor ? 'minor' : 'main'}" data-name="${QQ.esc(c.name)}">${QQ.avatarHtml(c)}<span>${QQ.esc(c.name)}</span></a>`).join('');
+    const later = all.filter((c) => !appeared(c)).length;
+    document.getElementById('char-later').textContent = later ? `還有 ${later} 個人你還沒讀到。` : '';
     const list = document.getElementById('char-list');
     list.innerHTML = main.map(charHtml).join('')
-      + `<section class="section"><h2>其他的人</h2><div class="spots-grid">${minor.map(minorHtml).join('')}</div></section>`;
+      + `<section class="section" id="minor"><h2>其他的人</h2><div class="cards cards--3">${minor.map(minorHtml).join('')}</div></section>`;
     setupPicTabs(list);
-    if (location.hash) {
-      const target = document.getElementById(QQ.hashId());
-      if (target) target.scrollIntoView();
+
+    // 找名字、照「主要角色／其他的人」分
+    const input = document.getElementById('char-find');
+    const kinds = document.getElementById('char-kind');
+    let kind = 'all';
+    function apply() {
+      const q = input.value.trim();
+      let n = 0;
+      document.querySelectorAll('#char-picker a, #char-list [data-kind]').forEach((el) => {
+        el.hidden = (kind !== 'all' && el.dataset.kind !== kind) || (!!q && !el.dataset.name.includes(q));
+        if (!el.hidden && el.id) n += 1;
+      });
+      document.getElementById('minor').hidden = !document.querySelector('#minor .minor:not([hidden])');
+      document.getElementById('char-none').hidden = n > 0;
     }
+    input.addEventListener('input', apply);
+    kinds.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      kind = b.dataset.kind;
+      kinds.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    });
+    // 點名單、關係圖或別頁連過來的人，如果剛好被篩掉了，先全部放出來
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      const t = a && document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+      if (t && t.closest('[hidden]')) { input.value = ''; kinds.querySelector('[data-kind="all"]').click(); }
+    }, true);
+    QQ.openHash();
   });
 })();

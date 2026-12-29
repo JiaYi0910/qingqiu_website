@@ -1,5 +1,5 @@
 // 產生 sitemap.xml（給 Google 的網站地圖）：列出每一頁，和每一個地點頁 place.html?id=…
-// 新增頁面或地點以後，在網站資料夾執行一次：node tools/make_sitemap.mjs
+// 新增頁面或地點以後，在網站資料夾執行一次：node tools/make_sitemap.mjs（首頁那份給沒有 JavaScript 時看的地點清單也會一起更新）
 // （404.html 不列；地圖上的地名〈小說裡沒有寫到〉沒有自己的內容，也不列。）
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -51,4 +51,11 @@ ${urls.map((u) => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod
 </urlset>
 `;
 writeFileSync(path('sitemap.xml'), xml);
+
+// 首頁「所有地點」的靜態清單（沒有開 JavaScript 的人看的）
+const home = readFileSync(path('index.html'), 'utf8');
+const list = Object.entries(ctx.QQ.regions).map(([id, r]) => `          <section><h3>${esc(r.name)}</h3><ul>${ctx.QQ.places.filter((p) => p.region === id)
+  .map((p) => `<li><a href="place.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></li>`).join('')}</ul></section>\n`).join('');
+const fresh = home.replace(/(<div class="places" id="places-list">\n)[\s\S]*?(        <\/div>)/, (_, a, b) => a + list + b);
+if (fresh !== home) writeFileSync(path('index.html'), fresh);
 console.log(`sitemap.xml：${urls.length} 個網址（${pages.length} 頁＋${places.length} 個地點）`);

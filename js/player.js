@@ -1,6 +1,6 @@
-// 邊逛邊聽：每一頁左下角的小播放器，播 js/data/music.js 裡的曲子（播完一首接下一首）。
+// 邊逛邊聽：每一頁右上角的小播放器，播 js/data/music.js 裡的曲子（播完一首接下一首）。
 // 音樂在播的時候換頁不會斷（見下面的「換頁不中斷」）。重新整理時記得播到哪裡（sessionStorage，關掉分頁就忘記），從同一個地方接著播；
-// 瀏覽器不讓自動出聲的時候（例如 iPhone），會亮起「點一下繼續」。不會在第一次來的時候自己開始播。
+// 瀏覽器不讓自動出聲的時候（例如 iPhone），會亮起「點一下繼續」。一定是讀者自己按了才會播，不會自己開始。
 (function () {
   const QQ = window.QQ;
   const KEY = 'qq-player';
@@ -16,12 +16,21 @@
     },
   };
 
+  // 播放器的按鈕（直接畫，才不會在手機上變成表情符號）
+  const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+  const ICON = {
+    play: svg('M8 5v14l11-7z'), pause: svg('M7 5h4v14H7zM13 5h4v14h-4z'),
+    prev: svg('M6 5h2.4v14H6zM19 5v14L9 12z'), next: svg('M15.6 5H18v14h-2.4zM5 5l10 7-10 7z'),
+    note: svg('M9 17.2V6l11-2.4v11.2a3 3 0 1 1-2-2.8V7.6l-7 1.5v10.1a3 3 0 1 1-2-2z'),
+    vol: svg('M4 9v6h4l5 4V5L8 9zM16 8.5a4.5 4.5 0 0 1 0 7z'),
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     const list = songs();
     if (!list.length) return;
 
     // 這一頁是放在「邊聽邊逛」外框裡的內容（見下面的 enterShell）：
-    // 不用自己的播放器，外框左下角那個一直在播；這一頁有別的播放器開始播（例如音樂頁的），就請外框先停
+    // 不用自己的播放器，外框右上角那個一直在播；這一頁有別的播放器開始播（例如音樂頁的），就請外框先停
     let inShell = false;
     try { inShell = window.top !== window && window.top.document.body.classList.contains('qq-shell'); } catch (e) { inShell = false; }
     if (inShell) {
@@ -39,26 +48,27 @@
     const root = document.createElement('div');
     root.className = 'player';
     root.innerHTML = `
-      <div class="player__panel" id="player-panel" hidden>
+      <button type="button" class="player__pill" aria-controls="player-panel" aria-expanded="false">
+        <span class="player__note">${ICON.note}</span><span class="player__label"></span>
+      </button>
+      <div class="player__panel" id="player-panel" role="group" aria-label="音樂播放器" hidden>
         <div class="player__info">
-          <img class="player__cover" alt="" width="52" height="52">
+          <img class="player__cover" alt="" width="56" height="56">
           <div class="player__text"><strong class="player__title"></strong><span class="player__kind"></span></div>
-          <button type="button" class="player__close" aria-label="收起播放器">×</button>
+          <button type="button" class="player__close">收起</button>
         </div>
         <input class="player__bar" type="range" min="0" max="1000" value="0" aria-label="播放進度">
         <div class="player__row">
           <span class="player__time">0:00 / 0:00</span>
           <span class="player__btns">
-            <button type="button" class="player__prev" aria-label="上一首">⏮</button>
-            <button type="button" class="player__play" aria-label="播放">▶</button>
-            <button type="button" class="player__next" aria-label="下一首">⏭</button>
+            <button type="button" class="player__prev" aria-label="上一首">${ICON.prev}</button>
+            <button type="button" class="player__play" aria-label="播放">${ICON.play}</button>
+            <button type="button" class="player__next" aria-label="下一首">${ICON.next}</button>
           </span>
           <a class="player__lyrics" href="music.html">歌詞</a>
         </div>
-      </div>
-      <button type="button" class="player__pill" aria-controls="player-panel" aria-expanded="false">
-        ${QQ.icon('wind_chime')}<span class="player__eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="player__label"></span>
-      </button>`;
+        <label class="player__vol">${ICON.vol}<span class="visually-hidden">音量</span><input type="range" min="0" max="100" value="100"></label>
+      </div>`;
     document.body.appendChild(root);
     const $ = (s) => root.querySelector(s);
     const panel = $('.player__panel');
@@ -66,6 +76,13 @@
     const bar = $('.player__bar');
     let blocked = false;
     let seeking = false;
+    // 音量：記在這台電腦（iPhone 只能用側邊的音量鍵，網頁調不了）
+    const vol = $('.player__vol input');
+    const v0 = Number(QQ.prefs.volume);
+    audio.volume = QQ.prefs.volume != null && v0 >= 0 && v0 <= 1 ? v0 : 1;
+    vol.value = Math.round(audio.volume * 100);
+    vol.addEventListener('input', () => { audio.volume = vol.value / 100; });
+    vol.addEventListener('change', () => QQ.savePrefs({ volume: vol.value / 100 }));
 
     const song = () => list[state.i];
     function save() {
@@ -81,15 +98,15 @@
       lyr.hidden = !s.lyrics;
       lyr.href = `music.html#${s.id}`;
       const playing = !audio.paused;
-      $('.player__play').textContent = playing ? '❚❚' : '▶';
+      $('.player__play').innerHTML = playing ? ICON.pause : ICON.play;
       $('.player__play').setAttribute('aria-label', playing ? '暫停' : '播放');
       root.classList.toggle('is-playing', playing);
       root.classList.toggle('is-blocked', blocked);
       $('.player__label').textContent = blocked ? `點一下繼續〈${s.title}〉`
-        : playing ? `〈${s.title}〉` : state.started ? `〈${s.title}〉暫停中` : '邊逛邊聽';
+        : playing ? `〈${s.title}〉` : state.started ? `〈${s.title}〉暫停中` : '聽音樂';
       panel.hidden = !state.open;
       pill.setAttribute('aria-expanded', String(state.open));
-      pill.setAttribute('aria-label', state.open ? '收起音樂播放器' : '打開音樂播放器');
+      pill.setAttribute('aria-label', `${state.open ? '收起音樂播放器' : blocked ? '點一下繼續播放' : '打開音樂播放器'}${playing ? `，正在播〈${s.title}〉` : ''}`);
       tick();
     }
 
@@ -138,16 +155,15 @@
     }
 
     pill.addEventListener('click', () => {
-      if (!state.started || blocked) {
-        state.open = true;
-        play();
-        return;
-      }
-      state.open = !state.open;
+      if (blocked) { state.open = true; play(); return; } // 換頁後瀏覽器擋住了，點一下接著播
+      state.open = !state.open; // 先打開播放器，要不要播由讀者自己按
       save();
       render();
     });
-    $('.player__close').addEventListener('click', () => { state.open = false; save(); render(); pill.focus(); });
+    const shut = () => { state.open = false; save(); render(); };
+    $('.player__close').addEventListener('click', () => { shut(); pill.focus(); });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.open) { e.stopPropagation(); shut(); pill.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if (state.open && !root.contains(e.target)) shut(); });
     $('.player__play').addEventListener('click', () => (audio.paused ? play() : pause()));
     $('.player__next').addEventListener('click', () => { load(state.i + 1, 0); play(); });
     $('.player__prev').addEventListener('click', () => {
@@ -179,12 +195,11 @@
     document.addEventListener('play', (e) => {
       if (e.target !== audio && !audio.paused) pause();
     }, true);
-    // started：這個分頁有沒有播過（首頁按「走進青丘」時，只在還沒播過的時候自動開始）
     QQ.player = { pause, play, isPlaying: () => !audio.paused, started: () => state.started };
 
     // ---------- 換頁不中斷 ----------
     // 音樂在播的時候點網站裡的連結：不讓整頁重新載入（那樣音樂會斷），
-    // 改成把新的一頁放進一個蓋滿畫面的外框（iframe）裡，左下角的播放器留在原地繼續播。
+    // 改成把新的一頁放進一個蓋滿畫面的外框（iframe）裡，右上角的播放器留在原地繼續播。
     // 之後在外框裡怎麼換頁都不會斷；網址列、分頁標題跟著外框裡的那一頁走，上一頁也照常。
     let shell = null;
     const canShell = /^https?:$/.test(location.protocol); // 直接雙擊打開檔案時不用
@@ -196,6 +211,8 @@
         document.title = w.document.title;
       } catch (e) { /* 拿不到就算了 */ }
     }
+    // 外框裡的首頁換了網址（打開地圖、選了一個地方）時會叫這個，網址列才會跟著變
+    QQ.syncShell = () => { if (shell) syncFromShell(); };
 
     function enterShell(target) {
       shell = document.createElement('iframe');
