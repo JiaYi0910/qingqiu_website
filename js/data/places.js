@@ -260,7 +260,7 @@ QQ.places = [
   // ───────────── 雲野 ─────────────
   {
     id: 'yunye',
-    art: { src: 'images/places/yunye.webp' },
+    art: { src: 'images/places/yunye.webp', later: { level: 37, src: 'images/places/yunye-bloom.webp' } },
     safe: { level: 34, where: '從雲棲渡搭老船公的雲，穿過青丘和人間之間那層霧，雲的盡頭就是這裡。' },
     name: '雲野',
     region: 'yunye',

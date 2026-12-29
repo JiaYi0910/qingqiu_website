@@ -34,11 +34,11 @@ def cell(path, i, rows=((11, 334), (349, 669), (687, 1011))):
 SRC = {
     # 青丘（原本就有的風景）
     'songtaoshan': cell(A, 0), 'qingqiu-zhidian': cell(A, 1), 'shiqingxia': cell(A, 2),
-    'yuejianyuan': cell(A, 3), 'daoxiangli': cell(A, 4), 'yunqidu': cell(A, 5),
-    'nanbian-yinglin': cell(A, 6), 'gujingcun': cell(A, 7), 'leijietai': cell(A, 8),
+    'yuejianyuan': cell(A, 3),
+    'nanbian-yinglin': cell(A, 6), 'gujingcun': cell(A, 7),
     # 雲野、人間、遠方
     'taolin': cell(B, 1), 'jinghu': cell(B, 2), 'zhuyingpo': cell(B, 3), 'sangxi': cell(B, 4),
-    'xinghuacun': cell(B, 5), 'jingcheng': cell(B, 6), 'liehu-xiaowu': cell(B, 7), 'beifang-bingyuan': cell(B, 8),
+    'jingcheng': cell(B, 6), 'liehu-xiaowu': cell(B, 7),
     # V2 素材包的區域風景
     'emerald-lake': (os.path.join(V2, 'regions', 'emerald-lake.webp'), None),
     'eastern-sea': (os.path.join(V2, 'regions', 'eastern-sea.webp'), None),
@@ -47,8 +47,9 @@ SRC = {
     **{n: (os.path.join(V3, n + '.png'), None) for n in (
         'liuduzhen', 'guhuaizhen', 'mailangtian', 'fenglinggu', 'shanchaling', 'tingyuting', 'xiawuquan',
         'zhaoxiaan', 'yinghuoxi', 'cuihulin', 'beichendao', 'chaoyinwan', 'fubeijiao',
-        'chuxuepo', 'baiyuetai', 'xingdengxiang', 'yunye',
-        'zhaozhao-jia', 'zhaozhao-jia-bloom')},  # bloom：第三十七章櫻花開了以後的家
+        'chuxuepo', 'baiyuetai', 'xingdengxiang', 'yunye', 'yunye-bloom',
+        'yunqidu', 'leijietai', 'xinghuacun', 'daoxiangli', 'beifang-bingyuan',
+        'zhaozhao-jia', 'zhaozhao-jia-bloom')},  # bloom：第三十七章櫻花開了以後的樣子
 }
 
 
