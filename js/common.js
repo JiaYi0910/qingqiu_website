@@ -34,7 +34,8 @@
   };
 
   // ---------- 這台電腦記得的事（localStorage 的 qingqiu.v2） ----------
-  // theme 白天／夜色、motion 動畫開關、visited 去過的地點、volume 音量、tour 糯米介紹過了沒…
+  // theme 白天／夜色、motion 動畫開關、sound 環境音開關、volume 音量、guide 糯米提示開關、tour 糯米介紹過了沒…
+  // 探索手帳用的：visited 去過的地點、seen 每個地點看過的東西、fav 收藏、last 上次在哪裡
   // 讀到第幾章還是存在原本的 qq-progress，舊讀者的進度不會不見。存不了的瀏覽器照樣能看，只是記不住。
   const PREF_KEY = 'qingqiu.v2';
   function readPrefs() {
@@ -77,12 +78,40 @@
     if (!seen.includes(id)) QQ.savePrefs({ visited: seen.concat(id) });
   };
   QQ.visited = () => (QQ.prefs.visited || []).filter((id) => QQ.place(id) && QQ.isRead(QQ.placeFirst(id)));
+  // 在一個地點裡看過的東西（場景裡的狐火）：{ 地點代號: ['s0', 'b1'] }
+  QQ.seenAt = (id) => { const all = QQ.prefs.seen; const v = all && typeof all === 'object' ? all[id] : null; return Array.isArray(v) ? v : []; };
+  QQ.markSeen = function (id, key) {
+    const list = QQ.seenAt(id);
+    if (list.includes(key)) return;
+    QQ.savePrefs({ seen: { ...(readPrefs().seen || {}), [id]: list.concat(key) } });
+  };
+  // 收藏：'place:代號'、'char:代號'、'item:代號'、'quote:章號:句子前十二個字'
+  QQ.favs = () => (Array.isArray(QQ.prefs.fav) ? QQ.prefs.fav.filter((x) => typeof x === 'string') : []);
+  QQ.quoteKey = (q) => `quote:${q.ch}:${[...q.text].slice(0, 12).join('')}`;
+  QQ.setFav = function (key, on) {
+    const list = QQ.favs().filter((x) => x !== key);
+    QQ.savePrefs({ fav: on ? list.concat(key) : list });
+  };
+  QQ.favBtn = (key, name) => { const on = QQ.favs().includes(key); return `<button type="button" class="fav" data-fav="${QQ.esc(key)}" data-name="${QQ.esc(name)}" aria-pressed="${on}" aria-label="收進手帳：${QQ.esc(name)}"><img src="images/v2/i-sakura.webp" alt="" width="160" height="160"><span>${on ? '收在手帳裡' : '收進手帳'}</span></button>`; };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-fav]');
+    if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    QQ.setFav(b.dataset.fav, on);
+    document.querySelectorAll('[data-fav]').forEach((x) => {
+      if (x.dataset.fav !== b.dataset.fav) return;
+      x.setAttribute('aria-pressed', String(on));
+      x.querySelector('span').textContent = on ? '收在手帳裡' : '收進手帳';
+    });
+    document.dispatchEvent(new CustomEvent('qq:fav'));
+  });
 
   function syncToggles() {
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = QQ.isNight() ? '#17242c' : '#f8f3e8'; });
-    document.querySelectorAll('[data-toggle="theme"]').forEach((b) => b.setAttribute('aria-pressed', String(QQ.isNight())));
-    document.querySelectorAll('[data-toggle="motion"]').forEach((b) => b.setAttribute('aria-pressed', String(!QQ.still())));
+    const on = { theme: QQ.isNight(), motion: !QQ.still(), sound: QQ.prefs.sound === 'on', guide: QQ.prefs.guide !== 'off' };
+    document.querySelectorAll('[data-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(on[b.dataset.toggle])));
   }
+  QQ.syncToggles = syncToggles;
 
   // V2 的介面圖示（images/v2/i-*.webp）：只用在導覽和提示，旁邊一定有字
   QQ.art = (name, cls) => `<img class="art${cls ? ` ${cls}` : ''}" src="images/v2/i-${name}.webp" alt="" aria-hidden="true" width="160" height="160">`;
@@ -226,12 +255,13 @@
   };
 
   function setupProgress() {
-    // 頁首的「讀到哪裡」按鈕（搜尋按鈕的右邊）
-    const tools = document.querySelector('.site-tools');
+    // 右上角的書籤（下面掛一小條紙，寫著讀到第幾章）
+    const tools = document.querySelector('.hud__r');
     if (tools) {
       const [long, short] = progressText();
-      tools.insertAdjacentHTML('beforeend', `<button type="button" class="tool progress-btn" data-open-progress aria-haspopup="dialog" aria-label="防劇透：${long}">${QQ.art('bookmark')}<span class="pt-long">${long}</span><span class="pt-short">${short}</span></button>`);
+      tools.insertAdjacentHTML('afterbegin', `<button type="button" class="orb progress-btn" data-open-progress aria-haspopup="dialog" aria-label="防劇透：${long}">${QQ.art('bookmark')}<span class="orb__tag">${short}</span></button>`);
     }
+    document.querySelectorAll('[data-read-now]').forEach((el) => { el.textContent = progressText()[0]; });
     const dlg = document.createElement('dialog');
     dlg.className = 'dlg progress-dlg';
     dlg.setAttribute('aria-labelledby', 'progress-title');
@@ -256,8 +286,6 @@
       if (e.target.closest('[data-open-progress]')) QQ.openProgress();
       else if (e.target === dlg) dlg.close('cancel');
     });
-    const title = document.querySelector('.page-title');
-    if (title && document.body.hasAttribute('data-spoiler')) title.insertAdjacentHTML('afterend', QQ.progressLine());
 
     // 點開藏起來的內容：只打開這一段
     document.addEventListener('click', (e) => {
@@ -271,7 +299,7 @@
       const host = box.parentElement;
       box.replaceWith(part);
       // 用鍵盤點開的人，焦點留在剛打開的地方
-      if (first) { first.setAttribute('tabindex', '-1'); first.focus({ preventScroll: true }); }
+      if (first) { if (!first.matches('a, button, input')) first.setAttribute('tabindex', '-1'); first.focus({ preventScroll: true }); }
       QQ.enhance(host);
       document.dispatchEvent(new CustomEvent('qq:reveal', { detail: { host } }));
     });
@@ -287,6 +315,21 @@
   // 某個角色出現過的章節（只算已經寫好、而且讀者讀過的）
   QQ.chaptersWith = function (charId) {
     return (QQ.chapters || []).filter((ch) => ch.written && QQ.isRead(ch.no) && (ch.characters || []).includes(charId));
+  };
+
+  // 在這個地方發生的章節：讀過的列出來，後面的鎖起來
+  QQ.placeChaptersHtml = function (p) {
+    const chapters = QQ.chaptersAt(p.id);
+    const li = ({ ch, hits }) => `<li class="tl tl--${ch.line}"><p class="tl__head"><a href="${QQ.chapterHref(ch.no)}">${QQ.chapterLabel(ch.no)}〈${QQ.esc(ch.title)}〉</a>${QQ.lineTag(ch.line)}</p>
+        ${hits.map((h) => `<p>${h.spot ? `<strong>${QQ.esc(h.spot)}</strong>：` : ''}${QQ.esc(h.what)}</p>`).join('')}</li>`;
+    const seen = chapters.filter((x) => QQ.isRead(x.ch.no));
+    const later = chapters.filter((x) => !QQ.isRead(x.ch.no));
+    let html = seen.length ? `<ol class="timeline">${seen.map(li).join('')}</ol>` : '';
+    if (later.length) {
+      html += QQ.guard(later[0].ch.no, `<ol class="timeline">${later.map(li).join('')}</ol>`, 'block',
+        `你還沒讀到的 ${later.length} 章（${QQ.chapterLabel(later[0].ch.no)}起）`);
+    }
+    return html;
   };
 
   // ---------- 小元件（回傳 HTML 字串） ----------
@@ -342,7 +385,7 @@
     const dlg = document.createElement('dialog');
     dlg.className = 'lightbox';
     dlg.setAttribute('aria-label', '看大圖');
-    dlg.innerHTML = `<button type="button" class="lightbox__close">關閉</button><img alt=""><p></p><small class="lightbox__copy">${QQ.copyright.short}</small>`;
+    dlg.innerHTML = `<button type="button" class="slip lightbox__close">關閉</button><img alt=""><p></p><small class="lightbox__copy">${QQ.copyright.short}</small>`;
     document.body.appendChild(dlg);
     const img = dlg.querySelector('img');
     const cap = dlg.querySelector('p');
@@ -514,14 +557,11 @@
   const KINDS = ['地點', '角色', '章節', '信物', '名句', '小百科'];
   const HINT = '輸入兩個字以上開始找。只會找你讀到的章節，不會劇透。';
   function setupSearch() {
-    const tools = document.querySelector('.site-tools');
-    if (!tools) return;
-    tools.insertAdjacentHTML('beforeend', `<button type="button" class="tool search-btn" aria-haspopup="dialog" aria-label="搜尋">${QQ.art('search-jade')}<span class="pt-long">搜尋</span></button>`);
     const dlg = document.createElement('dialog');
     dlg.className = 'dlg search-dlg';
     dlg.setAttribute('aria-label', '搜尋');
     dlg.innerHTML = `<div class="search-dlg__head">${QQ.art('search-jade')}<input type="search" placeholder="簪子、寒潭、油豆腐…" aria-label="搜尋地點、章節、角色、信物、名句" role="combobox" aria-expanded="false" aria-controls="search-list" autocomplete="off">
-      <button type="button" class="search-dlg__close">關閉</button></div>
+      <button type="button" class="slip search-dlg__close">關閉</button></div>
       <div class="search-dlg__body" id="search-list"><p class="search-hint">${HINT}</p></div>`;
     document.body.appendChild(dlg);
     const input = dlg.querySelector('input');
@@ -567,6 +607,7 @@
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.search-btn')) return;
+      QQ.closeMore();
       dlg.showModal();
       input.focus();
       input.select();
@@ -624,114 +665,156 @@
     });
   }
 
-  // ---------- 導覽（每一頁共用，要加頁面改這裡） ----------
-  // nav：頁首那一排；more：「更多」裡的其他頁面；group 是「更多」裡的分組
+  // ---------- 羅盤（每一頁共用的導覽，要加頁面改這裡） ----------
+  // nav：掛在梁上的木牌，照順序從右到左掛；more：木牌下面的小路
   QQ.nav = [
     { id: 'map', label: '青丘地圖', href: 'index.html#map' },
     { id: 'characters', label: '人物誌', href: 'characters.html' },
     { id: 'chapters', label: '章節卷軸', href: 'chapters.html' },
-    { id: 'route', label: '一章一章看', href: 'index.html?ch=0' },
+    { id: 'timeline', label: '時間軸', href: 'timeline.html' },
+    { id: 'items', label: '信物', href: 'items.html' },
+    { id: 'lore', label: '小百科', href: 'lore.html' },
+    { id: 'quotes', label: '名句', href: 'quotes.html' },
     { id: 'music', label: '樂曲', href: 'music.html' },
+    { id: 'au', label: '現代番外', href: 'au.html' },
+    { id: 'merch', label: '周邊設計', href: 'merch.html' },
+    { id: 'journal', label: '探索手帳', href: 'journal.html' },
     { id: 'outside', label: '青丘之外', href: 'index.html#outside' },
   ];
   QQ.more = [
-    { id: 'timeline', group: '故事', label: '時間軸', note: '照真正發生的順序，四場雪', href: 'timeline.html' },
-    { id: 'quotes', group: '故事', label: '名句', note: '每一句都連到出處', href: 'quotes.html' },
-    { id: 'people', group: '故事', label: '青丘的人們', note: '昭昭、墨凌和糯米', href: 'index.html#people' },
-    { id: 'items', group: '世界', label: '信物', note: '沒說出口的話，都放在東西裡', href: 'items.html' },
-    { id: 'lore', group: '世界', label: '小百科', note: '修行和這個世界的規則', href: 'lore.html' },
-    { id: 'places', group: '世界', label: '所有地點', note: '不用在地圖上找，直接看清單', href: 'index.html#places' },
-    { id: 'renjian', group: '世界', label: '人間地圖', note: '霧的另一邊', href: 'index.html?map=renjian' },
-    { id: 'shimen', group: '世界', label: '師門圖', note: '初雪坡的師門', href: 'index.html?map=shimen' },
-    { id: 'au', group: '畫廊', label: '番外・現代校園', note: '如果他們在現代', href: 'au.html' },
-    { id: 'merch', group: '畫廊', label: '周邊設計', note: '設計圖，沒有販售', href: 'merch.html' },
+    { id: 'home', label: '主畫面', href: 'index.html' },
+    { id: 'route', label: '一章一章看', href: 'index.html?ch=0' },
+    { id: 'places', label: '所有地點', href: 'index.html#places' },
+    { id: 'renjian', label: '人間地圖', href: 'index.html?map=renjian' },
+    { id: 'shimen', label: '師門圖', href: 'index.html?map=shimen' },
   ];
-
-  // 頁首的站名：櫻花枝＋「墨染」墨色、「櫻雪」櫻粉＋「青丘地圖」（每一頁共用，改這裡就好）
-  function renderBrand() {
-    document.querySelectorAll('.site-header .brand').forEach((b) => {
-      b.innerHTML = `${QQ.art('sakura', 'brand__mark')}<span class="brand__name"><span class="ink">墨染</span><span class="sakura">櫻雪</span></span><span class="brand__sub">青丘地圖</span>`;
-      b.setAttribute('aria-label', '墨染櫻雪・青丘地圖（回首頁）');
-    });
-  }
-
   const toggleHtml = (kind, label) => `<button type="button" class="switch" data-toggle="${kind}" aria-pressed="false"><span>${label}</span><i aria-hidden="true"></i></button>`;
+  QQ.pic = (d, size) => `<svg viewBox="0 0 24 24" width="${size || 24}" height="${size || 24}" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
+  const BACK = 'M14.5 5.5 8 12l6.5 6.5';
+  const CLOSE = 'M6.5 6.5l11 11M17.5 6.5l-11 11';
 
-  function renderNav() {
-    renderBrand();
-    const wrap = document.querySelector('.site-header .wrap');
-    if (!wrap) return;
+  // 畫面上只留幾顆玉佩：左上角回去，右上角書籤、羅盤（音樂的那一顆由 js/player.js 放在最右邊）
+  function renderHud() {
+    const head = document.querySelector('.site-header');
+    if (!head) return;
     const page = document.body.dataset.page;
-    const cur = (p) => (p.id === page ? ' aria-current="page"' : '');
-    const inMore = QQ.more.some((p) => p.id === page);
-    wrap.querySelector('.site-nav').innerHTML = QQ.nav.map((p) => `<a href="${p.href}" data-nav="${p.id}"${cur(p)}>${p.label}</a>`).join('')
-      + `<button type="button" class="more-btn${inMore ? ' is-current' : ''}" data-open-more aria-expanded="false" aria-controls="more">更多</button>`;
-    wrap.insertAdjacentHTML('beforeend', '<div class="site-tools"></div>');
+    const h1 = document.querySelector('.page-title h1');
+    head.classList.add('hud');
+    head.innerHTML = `<div class="hud__l"><a class="orb hud__back" href="index.html${page === 'home' ? '' : '#map'}" aria-label="回青丘地圖">${QQ.pic(BACK)}</a><p class="hud__name">${h1 ? QQ.esc(h1.textContent) : ''}</p></div>
+      <div class="hud__r"><button type="button" class="orb more-btn" data-open-more aria-haspopup="dialog" aria-label="打開羅盤：去別的地方、搜尋、設定">${QQ.art('compass')}<span class="orb__tag">羅盤</span></button></div>`;
 
-    // 「更多」：桌機是頁首下面的一塊，手機是從下面升上來的一頁
-    const groups = [...new Set(QQ.more.map((p) => p.group))];
-    document.body.insertAdjacentHTML('beforeend', `<div class="more" id="more" hidden>
-      <div class="more__main">
-        <section class="more__compact"><h2>逛青丘</h2><ul>${[{ id: 'home', label: '首頁', href: 'index.html' }, ...QQ.nav].map((p) => `<li><a href="${p.href}"${cur(p)}><strong>${p.label}</strong></a></li>`).join('')}</ul></section>
-        ${groups.map((g) => `<section><h2>${g}</h2><ul>${QQ.more.filter((p) => p.group === g).map((p) => `<li><a href="${p.href}"${cur(p)}><strong>${p.label}</strong><small>${p.note}</small></a></li>`).join('')}</ul></section>`).join('')}
-      </div>
-      <div class="more__set">
-        ${toggleHtml('theme', '夜色')}${toggleHtml('motion', '動畫')}
-        <button type="button" class="link-btn" data-tour>請糯米再介紹一次</button>
-        <a class="link-btn" href="index.html?intro">重看開場</a>
-      </div>
-    </div>`);
-    // 手機：最下面一排
-    const tab = (id, art, label, href) => `<a href="${href}" data-nav="${id}"${id === page ? ' aria-current="page"' : ''}>${QQ.art(art)}<span>${label}</span></a>`;
-    document.body.insertAdjacentHTML('beforeend', `<nav class="tabs" aria-label="快速導覽">
-      ${tab('map', 'map-scroll', '地圖', 'index.html#map')}${tab('characters', 'sakura', '人物', 'characters.html')}${tab('chapters', 'open-book', '章節', 'chapters.html')}
-      <button type="button" data-open-more aria-expanded="false" aria-controls="more"${inMore ? ' class="is-current"' : ''}>${QQ.art('compass')}<span>更多</span></button>
-    </nav>`);
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="atlas" id="more" aria-labelledby="atlas-title">
+      <div class="atlas__in">
+        <div class="atlas__top"><h2 id="atlas-title">想去哪裡？</h2>
+          <button type="button" class="slip search-btn" aria-haspopup="dialog">${QQ.art('search-jade')}搜尋</button>
+          <button type="button" class="slip" data-open-progress aria-haspopup="dialog">${QQ.art('bookmark')}<span data-read-now></span></button>
+          <button type="button" class="orb atlas__close" aria-label="收起羅盤">${QQ.pic(CLOSE)}</button></div>
+        <nav class="atlas__rail" aria-label="所有頁面"><ul>${QQ.nav.map((p) => `<li><a class="tally" href="${p.href}" data-nav="${p.id}"${p.id === page ? ' aria-current="page"' : ''}><span>${p.label}</span></a></li>`).join('')}</ul></nav>
+        <nav class="atlas__paths" aria-label="小路">${QQ.more.map((p) => `<a href="${p.href}">${p.label}</a>`).join('')}</nav>
+        <div class="atlas__set">${toggleHtml('theme', '夜色')}${toggleHtml('motion', '動畫')}${toggleHtml('sound', '環境音')}${toggleHtml('guide', '糯米提示')}
+          <button type="button" class="link-btn" data-tour>請糯米介紹一次</button><a class="link-btn" href="index.html?intro">重看開場</a></div>
+      </div></dialog>`);
+    // 左上角的「回去」：房間裡面還有一層的時候，先回到外面那一層（QQ.hudBack 由那一頁設定，回傳 true 就不離開）
+    window.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.hud__back') && QQ.hudBack && QQ.hudBack()) { e.preventDefault(); e.stopPropagation(); } }, true); // 搶在播放器換頁之前
     const more = document.getElementById('more');
-    const btns = () => document.querySelectorAll('[data-open-more]');
-    let from = null;
-    QQ.closeMore = function (back) {
-      if (more.hidden) return;
-      more.hidden = true;
-      root.classList.remove('has-more');
-      btns().forEach((b) => b.setAttribute('aria-expanded', 'false'));
-      if (back && from) from.focus({ preventScroll: true });
-    };
+    QQ.closeMore = () => { if (more.open) more.close(); };
+    more.querySelector('.atlas__close').addEventListener('click', QQ.closeMore);
+    more.addEventListener('click', (e) => {
+      if (e.target === more || e.target.closest('a, [data-tour], [data-open-progress]')) QQ.closeMore();
+    });
     document.addEventListener('click', (e) => {
       const t = e.target.closest('[data-toggle]');
       if (t) {
-        if (t.dataset.toggle === 'theme') QQ.setTheme(!QQ.isNight()); else QQ.setMotion(QQ.still());
+        const kind = t.dataset.toggle;
+        if (kind === 'theme') QQ.setTheme(!QQ.isNight());
+        else if (kind === 'motion') QQ.setMotion(QQ.still());
+        else if (kind === 'sound') { QQ.savePrefs({ sound: QQ.prefs.sound === 'on' ? 'off' : 'on' }); document.dispatchEvent(new CustomEvent('qq:sound')); } else { QQ.savePrefs({ guide: QQ.prefs.guide === 'off' ? 'on' : 'off' }); document.dispatchEvent(new CustomEvent('qq:guide')); }
+        syncToggles();
         return;
       }
-      const b = e.target.closest('[data-open-more]');
-      if (b) {
-        if (!more.hidden) { QQ.closeMore(true); return; }
-        from = b;
-        more.hidden = false;
-        root.classList.add('has-more');
-        btns().forEach((x) => x.setAttribute('aria-expanded', 'true'));
-        [...more.querySelectorAll('a')].find((a) => a.offsetParent).focus({ preventScroll: true });
-        return;
-      }
-      if (!e.target.closest('.more') || e.target.closest('.more a, .more [data-tour]')) QQ.closeMore();
+      if (e.target.closest('[data-open-more]')) more.showModal();
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !more.hidden) { e.stopPropagation(); QQ.closeMore(true); } }, true);
   }
 
-  // 夜色按鈕放在工具列最後面
-  function setupTheme() {
-    const tools = document.querySelector('.site-tools');
-    if (tools) tools.insertAdjacentHTML('beforeend', `<button type="button" class="tool theme-btn" data-toggle="theme" aria-pressed="false" aria-label="夜色">${QQ.art('cloud-moon')}</button>`);
-    syncToggles();
+  // ---------- 卷宗：一張從中間展開的卷軸，每一頁都用它放比較長的資料 ----------
+  // QQ.openScroll({ title, html, wide, key, onclose })；裡面的 #錨點 只在卷軸裡捲動
+  function setupScroll() {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'scroll';
+    dlg.setAttribute('aria-labelledby', 'scroll-title');
+    dlg.innerHTML = `<div class="scroll__rod" aria-hidden="true"></div><div class="scroll__paper"><div class="scroll__head"><h2 id="scroll-title" tabindex="-1"></h2><button type="button" class="orb scroll__close" aria-label="收起卷軸">${QQ.pic(CLOSE)}</button></div><div class="scroll__body" tabindex="0" role="group" aria-labelledby="scroll-title"></div></div><div class="scroll__rod" aria-hidden="true"></div>`;
+    document.body.appendChild(dlg);
+    const bodyEl = dlg.querySelector('.scroll__body');
+    const h = dlg.querySelector('h2');
+    let done = null; // 收起來的時候要做的事；換成另一張卷軸時會收到 true
+    QQ.openScroll = function (o) {
+      const was = done;
+      done = null;
+      if (was) was(true);
+      h.textContent = o.title;
+      dlg.className = `scroll${o.wide ? ' scroll--wide' : ''}${o.cls ? ` ${o.cls}` : ''}`;
+      if (typeof o.html === 'string') bodyEl.innerHTML = o.html; else bodyEl.replaceChildren(o.html);
+      done = o.onclose || null;
+      if (!dlg.open) dlg.showModal();
+      bodyEl.scrollTop = 0;
+      h.focus({ preventScroll: true });
+      QQ.enhance(bodyEl);
+      return bodyEl;
+    };
+    // 收尾在這裡就做完，不等瀏覽器的 close 事件：不然關掉馬上再開另一張的時候，會收到新的那一張
+    const finish = () => { const f = done; done = null; if (dlg.open) dlg.close(); if (f) f(false); };
+    QQ.closeScroll = () => { if (dlg.open) finish(); };
+    QQ.scrollOpen = () => dlg.open;
+    dlg.querySelector('.scroll__close').addEventListener('click', finish);
+    dlg.addEventListener('close', () => { if (!dlg.open) finish(); }); // 按 ESC
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) { finish(); return; }
+      const a = e.target.closest('a[href^="#"]');
+      const t = a && bodyEl.querySelector(`#${CSS.escape(decodeURIComponent(a.getAttribute('href').slice(1)))}`);
+      if (t) { e.preventDefault(); e.stopPropagation(); t.scrollIntoView({ block: 'start' }); }
+    });
   }
+
+  // ---------- 一頁裡的「房間」：網址 # 後面的代號決定現在看哪一個（人物、章節、信物…） ----------
+  // QQ.room((代號) => …)：打開頁面、點 #連結、按上一頁的時候都會叫一次；沒有代號就是空字串
+  let roomShow = null;
+  const sync = () => { if (window.top !== window) { try { window.top.QQ.syncShell(); } catch (e) { /* 沒關係 */ } } };
+  QQ.goHash = function (id, replace) {
+    try { history[replace ? 'replaceState' : 'pushState']({ room: replace ? !!(history.state && history.state.room) : true }, '', `${location.pathname}${location.search}${id ? `#${encodeURIComponent(id)}` : ''}`); } catch (e) { location.hash = id; return; }
+    sync();
+    if (roomShow) roomShow(id);
+  };
+  // 回到這一頁一開始的樣子（關掉卷軸、從一個人走出來）
+  QQ.leaveHash = function () {
+    if (!location.hash) return;
+    if (history.state && history.state.room) history.back(); else QQ.goHash('', true);
+  };
+  QQ.room = function (show) {
+    roomShow = show;
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const a = e.target.closest('a[href]');
+      if (!a || a.classList.contains('skip')) return;
+      const raw = a.getAttribute('href');
+      const url = new URL(raw, location.href);
+      if (!url.hash || url.pathname !== location.pathname || (!raw.startsWith('#') && url.search !== location.search)) return;
+      e.preventDefault();
+      const id = decodeURIComponent(url.hash.slice(1));
+      if (id !== QQ.hashId()) QQ.goHash(id); else show(id);
+    });
+    window.addEventListener('popstate', () => { show(QQ.hashId()); sync(); });
+    show(QQ.hashId());
+  };
+  QQ.hudName = (text) => { const el = document.querySelector('.hud__name'); if (el) el.textContent = text; };
 
   document.addEventListener('DOMContentLoaded', () => {
-    renderNav();
+    renderHud();
+    setupScroll();
     setupLightbox();
     renderLinks();
     setupSearch();
     setupProgress();
-    setupTheme();
+    syncToggles();
     setupCounter();
     // 每一頁自己的程式畫好內容以後
     setTimeout(() => { QQ.enhance(); QQ.setupToc(); }, 0);

@@ -1,4 +1,4 @@
-// 邊逛邊聽：每一頁右上角的小播放器，播 js/data/music.js 裡的曲子（播完一首接下一首）。
+// 邊逛邊聽：每一頁右上角的玉佩（按了打開播放器），播 js/data/music.js 裡的曲子（播完一首接下一首）。
 // 音樂在播的時候換頁不會斷（見下面的「換頁不中斷」）。重新整理時記得播到哪裡（sessionStorage，關掉分頁就忘記），從同一個地方接著播；
 // 瀏覽器不讓自動出聲的時候（例如 iPhone），會亮起「點一下繼續」。一定是讀者自己按了才會播，不會自己開始。
 (function () {
@@ -48,14 +48,14 @@
     const root = document.createElement('div');
     root.className = 'player';
     root.innerHTML = `
-      <button type="button" class="player__pill" aria-controls="player-panel" aria-expanded="false">
+      <button type="button" class="orb player__pill" aria-controls="player-panel" aria-expanded="false">
         <span class="player__note">${ICON.note}</span><span class="player__label"></span>
       </button>
       <div class="player__panel" id="player-panel" role="group" aria-label="音樂播放器" hidden>
         <div class="player__info">
           <img class="player__cover" alt="" width="56" height="56">
           <div class="player__text"><strong class="player__title"></strong><span class="player__kind"></span></div>
-          <button type="button" class="player__close">收起</button>
+          <button type="button" class="slip player__close">收起</button>
         </div>
         <input class="player__bar" type="range" min="0" max="1000" value="0" aria-label="播放進度">
         <div class="player__row">
@@ -102,8 +102,7 @@
       $('.player__play').setAttribute('aria-label', playing ? '暫停' : '播放');
       root.classList.toggle('is-playing', playing);
       root.classList.toggle('is-blocked', blocked);
-      $('.player__label').textContent = blocked ? `點一下繼續〈${s.title}〉`
-        : playing ? `〈${s.title}〉` : state.started ? `〈${s.title}〉暫停中` : '聽音樂';
+      $('.player__label').textContent = blocked ? '點一下繼續' : playing ? s.title : '樂曲';
       panel.hidden = !state.open;
       pill.setAttribute('aria-expanded', String(state.open));
       pill.setAttribute('aria-label', `${state.open ? '收起音樂播放器' : blocked ? '點一下繼續播放' : '打開音樂播放器'}${playing ? `，正在播〈${s.title}〉` : ''}`);
@@ -195,7 +194,13 @@
     document.addEventListener('play', (e) => {
       if (e.target !== audio && !audio.paused) pause();
     }, true);
-    QQ.player = { pause, play, isPlaying: () => !audio.paused, started: () => state.started };
+    // 樂曲頁（js/music.js）用同一個播放器：playSong 從頭播一首、seek 跳到一首歌的幾分之幾
+    QQ.player = {
+      pause, play, isPlaying: () => !audio.paused, started: () => state.started,
+      state: () => ({ id: song().id, playing: !audio.paused, t: audio.src ? audio.currentTime || 0 : state.t || 0, d: audio.duration || song().duration }),
+      playSong(id) { const i = list.findIndex((x) => x.id === id); if (i >= 0 && (i !== state.i || !audio.src)) load(i, i === state.i ? state.t : 0); return play(); },
+      seek(id, k) { const i = list.findIndex((x) => x.id === id); if (i < 0) return; if (i !== state.i || !audio.src) load(i, 0); audio.currentTime = k * (audio.duration || song().duration); state.t = audio.currentTime; save(); render(); },
+    };
 
     // ---------- 換頁不中斷 ----------
     // 音樂在播的時候點網站裡的連結：不讓整頁重新載入（那樣音樂會斷），
