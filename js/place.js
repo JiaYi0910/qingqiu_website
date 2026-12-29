@@ -16,14 +16,14 @@
     const sec = (id, title, html) => { toc.push({ id, label: title }); return `<section class="section" id="${id}"><h2>${title}</h2>${html}</section>`; };
 
     // 上面的路徑和地名：地名本來就寫在地圖上，沒讀到也看得到
-    const top = `<nav class="breadcrumb" aria-label="目前位置"><a href="index.html?place=${encodeURIComponent(p.id)}">青丘地圖</a>${known ? `<span>${QQ.esc(region.name)}</span>${parent ? `<a href="${QQ.placeHref(parent.id)}">${QQ.esc(parent.name)}</a>` : ''}` : ''}<span aria-current="page">${QQ.esc(p.name)}</span></nav>
+    const top = `<nav class="breadcrumb" aria-label="目前位置"><a href="index.html?place=${encodeURIComponent(p.id)}">青丘地圖</a>${known ? `${region.name === p.name ? '' : `<span>${QQ.esc(region.name)}</span>`}${parent ? `<a href="${QQ.placeHref(parent.id)}">${QQ.esc(parent.name)}</a>` : ''}` : ''}<span aria-current="page">${QQ.esc(p.name)}</span></nav>
       <h1 class="place-name">${QQ.esc(p.name)}</h1>`;
 
     let head = `<div class="place-head"><div class="place-head__text"><p><span class="tag">${QQ.icon(region.icon)}${QQ.esc(region.name)}</span>${p.kind === 'map' ? '<span class="tag tag--map">小說裡沒有寫到</span>' : ''}</p>`;
     head += `<p class="place-line">${QQ.esc(view.tagline)}</p>`;
     if (view.where) head += `<p class="place-where">${QQ.esc(view.where)}</p>`;
     if (p.mapNote) head += `<p class="place-where">${QQ.esc(p.mapNote)}</p>`;
-    head += `<p><a class="btn btn--ghost" href="index.html?place=${encodeURIComponent(p.id)}">在地圖上看</a></p></div>`;
+    head += `<div class="acts"><a class="slip" href="index.html?place=${encodeURIComponent(p.id)}">${QQ.art('foxfire-pink')}走進${QQ.esc(p.name)}</a>${QQ.favBtn(`place:${p.id}`, p.name)}</div></div>`;
     if (hero) {
       const cap = QQ.esc(hero.caption) + (hero.ch != null ? `・${QQ.chapterLabel(hero.ch)}` : '');
       head += `<figure class="place-pic"><img src="${QQ.esc(hero.src)}" data-full="${QQ.esc(hero.full || hero.src)}" data-caption="${cap}" alt="${QQ.esc(hero.caption)}"><figcaption>${cap}</figcaption></figure>`;
@@ -57,16 +57,7 @@
       main += sec('pictures', '插畫', `<div class="gallery">${images.map((im) => QQ.figureHtml(im)).join('')}</div>`);
     }
     if (chapters.length) {
-      const li = ({ ch, hits }) => `<li class="tl tl--${ch.line}"><p class="tl__head"><a href="${QQ.chapterHref(ch.no)}">${QQ.chapterLabel(ch.no)}〈${QQ.esc(ch.title)}〉</a>${QQ.lineTag(ch.line)}</p>
-          ${hits.map((h) => `<p>${h.spot ? `<strong>${QQ.esc(h.spot)}</strong>：` : ''}${QQ.esc(h.what)}</p>`).join('')}</li>`;
-      const seen = chapters.filter((x) => QQ.isRead(x.ch.no));
-      const later = chapters.filter((x) => !QQ.isRead(x.ch.no));
-      let html = seen.length ? `<ol class="timeline">${seen.map(li).join('')}</ol>` : '';
-      if (later.length) {
-        html += QQ.guard(later[0].ch.no, `<ol class="timeline">${later.map(li).join('')}</ol>`, 'block',
-          `你還沒讀到的 ${later.length} 章（${QQ.chapterLabel(later[0].ch.no)}起）`);
-      }
-      main += sec('chapters', '在這裡發生的章節', html);
+      main += sec('chapters', '在這裡發生的章節', QQ.placeChaptersHtml(p));
     }
 
     // 旁邊：人、東西、附近
@@ -119,11 +110,17 @@
       robots.name = 'robots';
       robots.content = 'noindex';
       document.head.appendChild(robots);
+      main.classList.remove('folio');
       main.innerHTML = `<div class="lost"><div class="lost__foxes">${QQ.icon('nuomi_what')}</div><h1>找不到這個地方</h1><p><a class="btn" href="index.html#map">回青丘地圖</a></p></div>`;
       return;
     }
     setSeo(p);
+    setTimeout(() => QQ.hudName('卷宗'), 0);
     main.innerHTML = render(p);
+    // 卷宗後面的風景：讀到了才用這個地方自己的圖
+    const bg = QQ.sceneSrc(p.id);
+    const sc = (QQ.scenes || {})[p.id] || {};
+    if (bg) QQ.stage(bg, sc.fx, sc.sound);
     if (QQ.isRead(QQ.placeFirst(p.id))) QQ.visit(p.id);
     QQ.openHash(); // 從師門圖點進來（#spot-3）：捲到那個小地方
   });

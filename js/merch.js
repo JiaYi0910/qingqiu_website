@@ -1,4 +1,5 @@
-// 周邊頁
+// 周邊設計：星燈巷夜市的一個攤子，架上擺的是設計圖（沒有生產、也沒有販售，不寫價錢）
+//   merch.html?char=moling   先只看那個角色的
 (function () {
   const QQ = window.QQ;
 
@@ -6,10 +7,10 @@
     const c = QQ.character(m.char);
     const t = QQ.merchTypes.find((x) => x.id === m.type);
     const name = `${c.name}・${t.name}`;
-    const img = `<img class="merch-card__img" src="${QQ.esc(m.src)}" data-full="${QQ.esc(m.src)}" data-caption="${QQ.esc(name)}（設計圖）" alt="${QQ.esc(name)}" loading="lazy">`;
-    return `<figure class="merch-card" data-char="${m.char}" data-type="${m.type}">
+    const img = `<img src="${QQ.esc(m.src)}" data-full="${QQ.esc(m.src)}" data-caption="${QQ.esc(name)}（設計圖）" alt="${QQ.esc(name)}" loading="lazy">`;
+    return `<figure class="good" data-char="${m.char}" data-type="${m.type}">
       ${QQ.guard(m.spoiler || 0, img, 'fig', `${c.name}化形以後的樣子（${QQ.chapterLabel(m.spoiler || 0)}）`)}
-      <figcaption>${QQ.avatarHtml(c, 'sm')}<span>${QQ.esc(c.name)}</span><span class="merch-card__type">${QQ.icon(t.icon)}${QQ.esc(t.name)}</span></figcaption>
+      <figcaption>${QQ.avatarHtml(c, 'sm')}<span>${QQ.esc(c.name)}</span><span>${QQ.esc(t.name)}</span></figcaption>
       ${wantBtn(`${m.char}-${m.type}`, name)}
     </figure>`;
   }
@@ -35,48 +36,37 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const hero = document.getElementById('merch-hero');
-    hero.innerHTML = `<img src="${QQ.esc(QQ.merch.hero.src)}" data-full="${QQ.esc(QQ.merch.hero.src)}" data-caption="${QQ.esc(QQ.merch.hero.caption)}（設計圖）" alt="${QQ.esc(QQ.merch.hero.caption)}">
-      <figcaption>${QQ.esc(QQ.merch.hero.caption)}</figcaption>`;
-
-    // 篩選：角色、種類
+    const room = document.getElementById('main');
     const chars = ['zhaozhao', 'moling', 'nuomi'].map(QQ.character);
-    document.getElementById('merch-filter-char').innerHTML = `<button type="button" data-char="all" aria-pressed="true">全部</button>`
-      + chars.map((c) => `<button type="button" data-char="${c.id}" aria-pressed="false">${QQ.avatarHtml(c, 'sm')}${QQ.esc(c.name)}</button>`).join('');
-    document.getElementById('merch-filter-type').innerHTML = `<button type="button" data-type="all" aria-pressed="true">全部</button>`
-      + QQ.merchTypes.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="false">${QQ.icon(t.icon)}${QQ.esc(t.name)}</button>`).join('');
-
+    const H = QQ.merch.hero;
+    room.insertAdjacentHTML('beforeend', `<section class="stall"><div class="stall__roof" aria-hidden="true"></div><div class="stall__body" tabindex="0" role="group" aria-label="周邊設計圖">
+        <div class="stall__note"><p>這些是<strong>周邊的設計圖</strong>，目前還沒有生產，也沒有販售。喜歡哪一款，就按它下面的「想要這個」（只會記下那一款被想要了幾次，不會記錄是誰按的）。</p><a class="slip" href="https://discord.gg/Cu5AFdTFCa" target="_blank" rel="noopener">來 Discord 聊周邊 ↗</a></div>
+        <div class="chips" id="merch-type" role="group" aria-label="種類"><button type="button" class="slip" data-type="all" aria-pressed="true">每一種</button>${QQ.merchTypes.map((t) => `<button type="button" class="slip" data-type="${t.id}" aria-pressed="false">${QQ.icon(t.icon)}${QQ.esc(t.name)}</button>`).join('')}</div>
+        <div class="goods" id="merch-grid"><figure class="good is-wide" data-char="all" data-type="plush"><img src="${QQ.esc(H.src)}" data-full="${QQ.esc(H.src)}" data-caption="${QQ.esc(H.caption)}（設計圖）" alt="${QQ.esc(H.caption)}"><figcaption>${QQ.esc(H.caption)}</figcaption>${wantBtn('trio-plush', '三隻一組・娃娃吊飾')}</figure>${QQ.merch.items.map(cardHtml).join('')}</div>
+        <p class="muted">設計圖的著作權屬於作者昭昭⋆.˚✮，請勿自行製作或販售。</p>
+      </div></section>
+      <div class="dock" id="merch-char" role="group" aria-label="角色"><button type="button" class="slip" data-char="all" aria-pressed="true">全部</button>${chars.map((c) => `<button type="button" class="slip" data-char="${c.id}" aria-pressed="false">${QQ.avatarHtml(c, 'sm')}${QQ.esc(c.name)}</button>`).join('')}</div>`);
     const grid = document.getElementById('merch-grid');
-    grid.innerHTML = QQ.merch.items.map(cardHtml).join('');
-    grid.addEventListener('click', (e) => {
-      const b = e.target.closest('.want-btn');
-      if (b) onWant(b);
-    });
-    // 三隻一組也可以按
-    hero.insertAdjacentHTML('beforeend', wantBtn('trio-plush', '三隻一組・娃娃吊飾'));
-    hero.addEventListener('click', (e) => {
-      const b = e.target.closest('.want-btn');
-      if (b) onWant(b);
-    });
+    grid.addEventListener('click', (e) => { const b = e.target.closest('.want-btn'); if (b) onWant(b); });
 
     const want = { char: 'all', type: 'all' };
-    function apply() {
-      grid.querySelectorAll('.merch-card').forEach((el) => {
-        el.hidden = (want.char !== 'all' && el.dataset.char !== want.char) || (want.type !== 'all' && el.dataset.type !== want.type);
-      });
-    }
     ['char', 'type'].forEach((k) => {
-      const box = document.getElementById(`merch-filter-${k}`);
+      const box = document.getElementById(`merch-${k}`);
       box.addEventListener('click', (e) => {
         const b = e.target.closest('button');
         if (!b) return;
         want[k] = b.dataset[k];
         box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        apply();
+        grid.querySelectorAll('.good').forEach((el) => {
+          el.hidden = (want.char !== 'all' && el.dataset.char !== 'all' && el.dataset.char !== want.char) || (want.type !== 'all' && el.dataset.type !== want.type);
+        });
+        room.querySelector('.stall__body').scrollTop = 0;
       });
     });
-    // 從角色卡點進來（merch.html?char=moling）：先篩好那個角色
+    // 從人物點進來（merch.html?char=moling）：先只看那個角色
     const pre = QQ.param('char');
-    if (pre) document.querySelector(`#merch-filter-char [data-char="${CSS.escape(pre)}"]`)?.click();
+    const b = pre && document.querySelector(`#merch-char [data-char="${CSS.escape(pre)}"]`);
+    if (b) b.click();
+    QQ.enhance(room);
   });
 })();

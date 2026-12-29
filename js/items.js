@@ -1,57 +1,63 @@
-// 信物頁
+// 信物：一座多寶格，一格放一樣東西，點了打開它的來歷（items.html#代號）
+// 還沒讀到它第一次出現的章節：那一格蓋著布，連名字都不寫；讀到一半：有名字，來歷先藏起來。
 (function () {
   const QQ = window.QQ;
+  const { esc } = QQ;
 
   function imgHtml(it) {
     if (!it.image) return '';
-    return `<img class="item__img" src="${QQ.esc(it.image.src)}" data-full="${QQ.esc(it.image.full || it.image.src)}" data-caption="" alt="${QQ.esc(it.image.caption)}" loading="lazy">`;
+    return `<div class="item-pic"><img src="${esc(it.image.src)}" data-full="${esc(it.image.full || it.image.src)}" data-caption="" alt="${esc(it.image.caption)}"></div>`;
   }
-
   // 後來的章節又寫到它：more 裡的段落各自照章節上鎖；「現在在哪」用讀者讀到的最新一段
   function nowOf(it) {
     const later = (it.more || []).filter((m) => m.now && QQ.isRead(m.level));
     return later.length ? later[later.length - 1].now : it.now;
   }
+  const chaptersOf = (it) => [...new Set([...(it.ch || []), ...(it.more || []).map((m) => m.level)])].sort((a, b) => a - b);
 
-  function chaptersOf(it) {
-    return [...new Set([...(it.ch || []), ...(it.more || []).map((m) => m.level)])].sort((a, b) => a - b);
-  }
-
-  function detailHtml(it) {
-    let html = `<dl class="facts item__facts"><dt>從哪裡來</dt><dd>${QQ.esc(it.from)}</dd><dt>給了誰</dt><dd>${QQ.esc(it.to)}</dd><dt>現在在哪</dt><dd>${QQ.esc(nowOf(it))}</dd></dl>`;
-    html += `<p>${QQ.esc(it.text)}</p>`;
+  function storyHtml(it) {
+    let html = `${imgHtml(it)}<dl class="facts"><dt>從哪裡來</dt><dd>${esc(it.from)}</dd><dt>給了誰</dt><dd>${esc(it.to)}</dd><dt>現在在哪</dt><dd>${esc(nowOf(it))}</dd></dl>`;
+    html += `<p>${esc(it.text)}</p>`;
     html += QQ.paras((it.more || []).map((m) => ({ level: m.level, text: m.text })));
     if (it.quote) {
       const ch = QQ.chapter(it.quote.ch) || {};
-      html += `<blockquote class="quote">「${QQ.esc(it.quote.text)}」<cite>${QQ.chapterLabel(it.quote.ch)}〈${QQ.esc(ch.title || '')}〉</cite></blockquote>`;
+      html += `<blockquote class="quote">「${esc(it.quote.text)}」<cite>${QQ.chapterLabel(it.quote.ch)}〈${esc(ch.title || '')}〉</cite></blockquote>`;
     }
-    html += `<div class="chips">${(it.people || []).map(QQ.charChip).join('')}${(it.places || []).map(QQ.placeChip).join('')}</div>`;
-    html += `<p class="item__chapters">出現在：${chaptersOf(it).map((no) =>`<a href="${QQ.chapterHref(no)}">${QQ.chapterLabel(no)}</a>`).join('、')}</p>`;
+    const places = (it.places || []).map((id) => { const p = QQ.place(id); return p ? `<a class="chip" href="index.html?place=${encodeURIComponent(id)}">${esc(p.name)}</a>` : ''; }).join('');
+    html += `<div class="chips">${(it.people || []).map(QQ.charChip).join('')}${places}</div>`;
+    html += `<h3>出現在</h3><div class="chips">${chaptersOf(it).map((no) => `<a class="chip" href="${QQ.chapterHref(no)}">${QQ.chapterLabel(no)}</a>`).join('')}</div>`;
     return html;
   }
 
-  function itemHtml(it) {
+  function detail(it) {
     const first = QQ.itemFirst(it);
     const last = QQ.itemLast(it);
-    const title = `<h2>${QQ.icon(it.icon)}${QQ.esc(it.name)}</h2>`;
-    const full = `${imgHtml(it)}<div class="item__body">${title}${detailHtml(it)}</div>`;
-    // 讀完它的整個故事：全部顯示
-    if (QQ.isRead(last)) return `<article class="item" id="${it.id}">${full}</article>`;
-    // 還沒讀到它第一次出現：連名字都先藏起來
-    if (!QQ.isRead(first)) {
-      return `<article class="item" id="${it.id}">${QQ.guard(first, full, 'block', `一樣${QQ.chapterLabel(first)}才出現的東西`)}</article>`;
-    }
-    // 讀到一半：留名字，故事先藏起來
-    const rest = `${it.image ? `<div class="item__inline-img">${imgHtml(it)}</div>` : ''}${detailHtml(it)}`;
-    return `<article class="item" id="${it.id}"><div class="item__body">${title}${QQ.guard(last, rest, 'block', `這樣東西的故事寫到${QQ.chapterLabel(last)}`)}</div></article>`;
+    if (!QQ.isRead(first)) return { title: '蓋著布的一格', html: QQ.guard(first, `<h3>${esc(it.name)}</h3>${storyHtml(it)}`, 'block', `一樣${QQ.chapterLabel(first)}才出現的東西`) };
+    const fav = `<p>${QQ.favBtn(`item:${it.id}`, it.name)}</p>`;
+    if (QQ.isRead(last)) return { title: it.name, html: storyHtml(it) + fav };
+    return { title: it.name, html: QQ.guard(last, `<div>${storyHtml(it)}</div>`, 'block', `這樣東西的故事寫到${QQ.chapterLabel(last)}`) + fav };
+  }
+
+  // 還沒讀到的東西：網址只寫 #x＋第幾格，不露出它的代號
+  const hashOf = (it) => (QQ.isRead(QQ.itemFirst(it)) ? it.id : `x${QQ.items.indexOf(it)}`);
+
+  function cellHtml(it) {
+    const first = QQ.itemFirst(it);
+    if (!QQ.isRead(first)) return `<li class="cell"><a href="#${hashOf(it)}">${QQ.art('spoiler-lock')}<strong>還沒讀到</strong><small>${QQ.chapterLabel(first)}</small></a></li>`;
+    const pic = it.image && QQ.isRead(QQ.itemLast(it)) ? `<img class="cell__pic" src="${esc(it.image.src)}" alt="">` : QQ.icon(it.icon);
+    return `<li class="cell"><a href="#${it.id}">${pic}<strong>${esc(it.name)}</strong></a></li>`;
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const known = QQ.items.filter((it) => QQ.isRead(QQ.itemFirst(it)));
-    const unknown = QQ.items.length - known.length;
-    document.getElementById('toc').innerHTML = QQ.tocHtml(known.map((it) => ({ id: it.id, label: it.name, icon: it.icon })), '信物')
-      + (unknown ? `<p class="toc__later">${QQ.art('spoiler-lock')}還有 ${unknown} 樣你還沒讀到</p>` : '');
-    document.getElementById('items').innerHTML = QQ.items.map(itemHtml).join('');
-    QQ.openHash();
+    const room = document.getElementById('main');
+    room.insertAdjacentHTML('beforeend', `<div class="cabinet"><ul>${QQ.items.map(cellHtml).join('')}</ul></div>`);
+    setTimeout(() => QQ.room((id) => {
+      const m = /^x(\d+)$/.exec(id);
+      const it = m ? QQ.items[Number(m[1])] : QQ.items.find((x) => x.id === id);
+      if (!it) { QQ.closeScroll(); return; }
+      const cell = room.querySelector(`[href="#${hashOf(it)}"]`);
+      const o = detail(it);
+      QQ.openScroll({ ...o, onclose: (swap) => { if (!swap && QQ.hashId() === id) { QQ.leaveHash(); cell.focus({ preventScroll: true }); } } });
+    }), 0);
   });
 })();

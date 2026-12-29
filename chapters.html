@@ -29,21 +29,23 @@
   <!-- /分享預覽 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
-  <script src="js/boot.js?v=2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/pages.css?v=3">
+  <script src="js/boot.js?v=3"></script>
   <!-- defer：先開始下載，等頁面排好再照順序執行；順序不能換 -->
-  <script defer src="js/data/places.js?v=2"></script>
-  <script defer src="js/data/characters.js?v=2"></script>
-  <script defer src="js/data/chapters.js?v=2"></script>
-  <script defer src="js/data/music.js?v=2"></script>
-  <script defer src="js/data/map.js?v=2"></script>
-  <script defer src="js/common.js?v=2"></script>
-  <script defer src="js/chapters.js?v=2"></script>
-  <script defer src="js/player.js?v=2"></script>
-  <script defer src="js/guide.js?v=2"></script>
+  <script defer src="js/data/places.js?v=3"></script>
+  <script defer src="js/data/characters.js?v=3"></script>
+  <script defer src="js/data/chapters.js?v=3"></script>
+  <script defer src="js/data/music.js?v=3"></script>
+  <script defer src="js/data/map.js?v=3"></script>
+  <script defer src="js/common.js?v=3"></script>
+  <script defer src="js/ambience.js?v=3"></script>
+  <script defer src="js/chapters.js?v=3"></script>
+  <script defer src="js/player.js?v=3"></script>
+  <script defer src="js/guide.js?v=3"></script>
 </head>
-<body data-page="chapters">
+<body data-page="chapters" class="page--chapters" data-fx="mist leaves" data-sound="lake">
   <a class="skip" href="#main">跳到內容</a>
   <header class="site-header">
     <div class="wrap">
@@ -54,23 +56,11 @@
     </div>
   </header>
 
-  <main class="wrap" id="main">
+  <main class="room" id="main">
     <noscript><p class="nojs">這一頁的內容要打開瀏覽器的 JavaScript 才看得到。小說可以直接到 <a href="https://www.kadokado.com.tw/book/92097">KadoKado</a> 讀。</p></noscript>
     <div class="page-title">
       <h1>章節卷軸</h1>
       <p>現在線在雲野，跟著糯米長大；過去線在青丘和人間，是昭昭和墨凌的事。</p>
-    </div>
-    <section class="reading" id="reading" aria-label="閱讀進度"></section>
-    <div class="filters" role="group" aria-label="只看">
-      <button type="button" data-line="all" aria-pressed="true">全部</button>
-      <button type="button" data-line="now" aria-pressed="false">現在線</button>
-      <button type="button" data-line="past" aria-pressed="false">過去線</button>
-    </div>
-    <div class="with-side">
-      <div class="side-col" id="toc"></div>
-      <div class="main-col">
-        <div id="volumes"></div>
-      </div>
     </div>
   </main>
 

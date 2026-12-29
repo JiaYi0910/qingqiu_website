@@ -1,4 +1,5 @@
-// 糯米導遊（每一頁都有，在右下角）
+// 糯米導遊（每一頁都有，在左下角）
+// 她只講「這個畫面怎麼用、哪裡可以點」，不講故事；羅盤裡的「糯米提示」可以關掉。
 // 點她會打開一個小對話框：帶路的按鈕、再介紹一次、先收起來。第一次來首頁的人，會問要不要介紹三個地方（可以跳過，只問一次）。
 // 其他程式要糯米說話：QQ.talk('一句話', 毫秒, [{ label, run }])
 (function () {
@@ -60,14 +61,18 @@
 
   function setAway(off) {
     QQ.savePrefs({ guide: off ? 'off' : 'on' });
+    QQ.syncToggles();
     guide.classList.toggle('is-away', off);
   }
   guide.classList.toggle('is-away', away());
+  // 羅盤裡的「糯米提示」開關
+  document.addEventListener('qq:guide', () => { busy = false; hush(); guide.classList.toggle('is-away', away()); });
 
   function menu() {
     talk('想去哪裡？我帶你去！', 0, [
       { label: '青丘地圖', href: 'index.html#map' },
-      { label: '所有頁面', run: () => { const b = [...document.querySelectorAll('[data-open-more]')].find((x) => x.offsetParent); if (b) b.click(); } },
+      { label: '打開羅盤', run: () => { const b = document.querySelector('[data-open-more]'); if (b) b.click(); } },
+      { label: '探索手帳', href: 'journal.html' },
       { label: '再介紹一次', run: () => tour(0) },
       { label: '先收起來', quiet: true, run: () => { setAway(true); btn.focus({ preventScroll: true }); } },
     ]);
@@ -88,9 +93,9 @@
   // ---------- 三步介紹：地圖、人物和章節、防劇透 ----------
   const show = (sel) => [...document.querySelectorAll(sel)].find((el) => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
   const STEPS = [
-    { at: '[data-nav="map"]', line: '這裡是青丘地圖。點地圖上的狐火，就能看看那是什麼地方；不想找的話，旁邊也有地點清單。' },
-    { at: '[data-nav="chapters"]', line: '想認識大家就看人物誌，想知道故事走到哪了，就翻章節卷軸。' },
-    { at: '.progress-btn', line: '最重要的在這裡！先說你讀到第幾章，後面的內容我會幫你藏好，不劇透。' },
+    { at: '.title__menu .is-main', line: '從這裡進青丘地圖。看到狐火就點下去，會真的走進那個地方喔！' },
+    { at: '.more-btn', line: '迷路的時候看羅盤。人物、章節、信物都掛在裡面，夜色、動畫和聲音也在那裡開關。' },
+    { at: '.progress-btn', line: '最重要的是這個書籤！先說你讀到第幾章，後面的內容我會幫你藏好，不劇透。' },
   ];
   function tour(i) {
     QQ.savePrefs({ tour: 1 });
@@ -113,15 +118,17 @@
 
   // ---------- 打招呼 ----------
   const LINES = {
-    characters: '這裡是大家的介紹！點名字可以跳過去。',
-    chapters: '現在線、過去線，點上面的按鈕可以分開看。',
-    timeline: '照真正發生的順序排的喔，從拜師那年開始。',
-    quotes: '這些話，我都記得！',
-    items: '每一樣東西，都有一個沒說出口的故事。',
-    lore: '狐妖怎麼修行，這裡都有寫！',
-    au: '如果大家生在現代……墨凌還是很兇。',
-    music: '這是昭昭做的曲子，可以邊逛邊聽喔！',
+    characters: '點一個人，就可以走到他的地方看看。',
+    chapters: '紅色的狐火是現在線，藍色的是過去線。點一團狐火，就會打開那一章。',
+    timeline: '照真正發生的順序排的喔，一站一站往後走。',
+    quotes: '按「再抽一支」，就會換一句話。',
+    items: '格子裡的東西都可以拿起來看。',
+    lore: '抽一卷竹簡出來，就可以看狐妖怎麼修行！',
+    au: '左右滑，可以看大家在現代的樣子。',
+    music: '點月亮就會開始播，去別的頁面也不會停。',
     merch: '想要哪一個，就按「想要這個」！',
+    journal: '你去過哪裡、看過什麼，都記在這本手帳裡。',
+    place: '這是這個地方的卷宗，想走進去看，按「走進去」那一張就可以。',
     404: '這裡什麼都沒有……我們回去吧？',
   };
   // 還沒選讀到哪裡：問一聲（同一個分頁只問一次）
@@ -135,14 +142,19 @@
   }
   QQ.greet = function () {
     if (away() || busy) return;
-    if (body.classList.contains('has-drawer') && window.innerWidth < 900) return; // 手機上正在看一個地方，先不打擾
-    if (isHome && !QQ.prefs.tour && !body.classList.contains('is-map')) {
+    if (body.matches('.is-scene, .has-drawer, .has-talk') || document.querySelector('dialog[open]')) return; // 已經走進一個地方了，場景有自己的提示
+    if (isHome && !QQ.prefs.tour && body.classList.contains('is-title')) {
       QQ.savePrefs({ tour: 1 });
       talk('第一次來青丘嗎？我帶你看三個地方，很快的！', 14000, [{ label: '好啊', run: () => tour(0) }, { label: '不用了', quiet: true }]);
       return;
     }
     if (askProgress()) return;
-    if (LINES[page]) QQ.talk(LINES[page], 3600);
+    // 每一頁的提示，同一次來只說一遍；已經直接打開某個人、某一章的時候不說
+    let said = [];
+    try { said = JSON.parse(sessionStorage.getItem('qq-said') || '[]'); } catch (e) { /* 沒關係 */ }
+    if (!LINES[page] || said.includes(page) || (location.hash && page !== 'place')) return;
+    try { sessionStorage.setItem('qq-said', JSON.stringify(said.concat(page))); } catch (e) { /* 沒關係 */ }
+    QQ.talk(LINES[page], 3600);
   };
   // 首頁等開場結束才打招呼（js/world.js 會叫 QQ.greet）
   if (!isHome) setTimeout(QQ.greet, 1200);

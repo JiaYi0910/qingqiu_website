@@ -10,10 +10,15 @@
   html.dataset.qTheme = pref.theme === 'night' ? 'night' : 'day';
   html.dataset.qMotion = pref.motion === 'on' || pref.motion === 'off' ? pref.motion : (reduce ? 'off' : 'on');
 
+  // 換頁的淡入淡出（瀏覽器內建的 view transition）：動畫關掉的人不要播
+  window.addEventListener('pagereveal', function (e) { if (e.viewTransition && html.dataset.qMotion === 'off') { e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); } });
+
   // 直接打開地圖、某個地方、某一章，或首頁某一段的人不播開場；音樂外框裡的頁面也不播
   var home = /\/(index\.html)?$/.test(location.pathname);
   var direct = /[?&](ch|place|map)=/.test(location.search) || location.hash.length > 1;
   if (home && (/[?&](ch|place|map)=/.test(location.search) || location.hash === '#map')) html.classList.add('to-map');
+  // 舊網址：首頁的「青丘的人們」現在在人物誌
+  if (home && location.hash === '#people') location.replace('characters.html');
   var again = /[?&]intro\b/.test(location.search);
   var seen = pref.intro === 1;
   try { seen = seen || sessionStorage.getItem('qq-intro') === '1'; } catch (e) { /* 沒關係 */ }
