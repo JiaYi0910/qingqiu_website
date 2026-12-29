@@ -14,15 +14,15 @@
 
 ```
 qingqiu_website/
-├─ index.html          首頁：整個畫面就是青丘（點狐火走進那個地方）
+├─ index.html          首頁＋青丘地圖（同一頁的兩個樣子，看網址決定）
 ├─ place.html          地點頁，網址是 place.html?id=地點代號
 ├─ characters.html     角色
 ├─ chapters.html       章節（依卷排列）
 ├─ timeline.html       時間軸（照故事真正發生的順序，四場雪）
 ├─ items.html          信物（重要的東西）
 ├─ lore.html           青丘小百科（修行和世界規則）
-├─ css/style.css       內容的樣式（卡片、標籤、防劇透……）
-├─ css/world.css       沉浸式外殼的樣式（會動的青丘、糯米、狐火選單、主畫面、場景、內容頁的板子）
+├─ css/style.css       每一頁共用的樣式（顏色、頁首、卡片、防劇透、糯米、播放器）
+├─ css/world.css       只有 index.html 用：首頁大圖、地圖、地點抽屜、開場
 ├─ js/
 │  ├─ data/            ★ 內容都在這裡，平常只要改這幾個檔
 │  │  ├─ places.js     地區、地點、小地方、插畫
@@ -33,13 +33,16 @@ qingqiu_website/
 │  │  ├─ lore.js       青丘小百科
 │  │  └─ map.js        地圖圖檔和「可以點的地方」座標
 │  │  （角色關係圖在 characters.js 最下面的 QQ.relations）
-│  ├─ common.js        共用小工具（章節稱呼、看大圖…）
-│  ├─ world.js         沉浸式外殼（每一頁都有）＋首頁的地圖、場景、路線
-│  ├─ veil.js          換頁時暈開的夜色（放在 <head>，比頁面先跑）
+│  ├─ boot.js          放在 <head> 最先跑：白天／夜色、動畫開關、要不要播開場
+│  ├─ common.js        共用小工具（防劇透、搜尋、導覽、看大圖、頁尾…）
+│  ├─ guide.js         糯米導遊（每一頁都有）
+│  ├─ player.js        頁首的音樂播放器
+│  ├─ world.js         首頁和青丘地圖（鏡頭、清單、地點抽屜、一章一章看）
 │  ├─ place.js         地點頁
 │  ├─ characters.js    角色頁
 │  └─ chapters.js      章節頁
 ├─ images/             從「墨染櫻雪\插畫」複製出來的縮小版，轉成 WebP（原檔沒動）
+│  ├─ v2/              2026-12 V2 改版的素材（阿知做的：主視覺 hero、頁尾 foot、介面圖示 i-*、六張風景 r-*；night 是夜色版）
 │  └─ icons/           小圖示：從「糯米\表情符號」複製的會動 GIF，轉成會動的 WebP（原檔沒動）
 └─ tools/to_webp.py    把新圖轉成 WebP 的小工具
 ```
@@ -58,7 +61,7 @@ qingqiu_website/
 
 **地點代號**：在 `js/data/places.js` 裡每個地點的 `id`，例如初雪坡是 `chuxuepo`。
 
-**防劇透**：讀者第一次來會被問「讀到第幾章」，頁首右邊的按鈕可以改。比那一章後面的內容會變成「點開看」。
+**防劇透**：讀者第一次來會被問「讀到第幾章」，頁首右邊的按鈕可以改。比那一章後面的內容會變成「只看這段」；點了只會打開那一段，不會改到讀到哪裡。
 資料裡的 `ch`（章節）或 `level`（讀到第幾章才知道）決定一段內容什麼時候出現：
 - 段落寫成 `{ level: 25, text: '…' }`；只寫字串 = 序章就知道。
 - 事實寫成 `['化形', '第二十八章…', 28]`。
@@ -68,14 +71,14 @@ qingqiu_website/
 
 **風景圖和小地圖**：地點的風景圖在 `images/places/`（`places.js` 的 `art`）；師門圖和人間地圖在 `images/map/`，可以點的位置在 `js/data/map.js` 的 `QQ.subMaps`。生成指令在 `docs/地點插畫與地圖指令.md`。
 
-**小圖示**：資料裡的 `icon: 'lantern'` 就是 `images/icons/lantern.webp`。想換圖示，從 `糯米\表情符號\圖示\會動的`（或 `糯米表情\會動的`）複製一個 GIF 進 `images/icons/`，照下面「放新圖」轉成 WebP，再把 `icon` 改成它的檔名。頁首選單的圖示在 `js/common.js` 的 `QQ.pages`。
+**小圖示**：資料裡的 `icon: 'lantern'` 就是 `images/icons/lantern.webp`。想換圖示，從 `糯米\表情符號\圖示\會動的`（或 `糯米表情\會動的`）複製一個 GIF 進 `images/icons/`，照下面「放新圖」轉成 WebP，再把 `icon` 改成它的檔名。
 
 **放新圖**：網站的圖都是 WebP（比 JPG / GIF 小一半左右，畫質看不出差別，會動的圖轉完還是會動），手機用行動網路打開比較快。
 新圖放進 `images/` 對應的資料夾後，在網站資料夾執行 `python tools/to_webp.py --mark images/scenes/新的圖.jpg`（要用有 Pillow 的 Python，例如 Anaconda；`--mark` 會在右下角印上著作權浮水印，小圖示不用加），
 資料裡的路徑寫 `.webp`，確認網頁上看起來沒問題，再把原本的 JPG / GIF 刪掉。
 例外：分享卡片 `images/og/` 要維持 JPG，網站小圖示 `favicon` 維持 PNG（有些 App 不吃 WebP）。
 
-**頁首選單**：在 `js/common.js` 的 `QQ.pages`。有 `group` 的會收進「故事／世界／畫廊」下拉選單（`QQ.navGroups`），加新頁面時盡量放進群組，標題列才不會變長。
+**選單**：在 `js/common.js`。`QQ.nav` 是頁首那一排，`QQ.more` 是「更多」裡的頁面（`group` 是分組）。加新頁面放進 `QQ.more` 就好，頁首才不會變長。手機最下面那一排在 `renderNav()`，正中間留給糯米。
 
 **搜尋**：右上角的放大鏡，會搜地點、角色、章節、信物、名句、小百科；只找讀者讀到的章節。新資料不用另外登記，會自動被搜到。
 
@@ -100,25 +103,23 @@ GitHub 的排程留著當備援：電腦那天沒開，晚上還是會補上。
 **音樂**：`music.html`，曲子和歌詞寫在 `js/data/music.js`，聲音檔放在 `music/`（.m4a），封面在 `images/music/`。
 加新曲子：把聲音檔放進 `music/`，在 `music.js` 多加一首（有歌詞就照段落寫 `lyrics`；上傳到 YouTube 後填 `youtube`，歌旁邊就會出現「在 YouTube 聽」）。播放器要按了才會下載，手機不會一打開就耗流量；一次只會播一首。
 如果拿到的是影片檔（例如從 LINE 存下來的 .mp4），聲音要先從影片裡拿出來，檔案會小很多。
-每一頁左上角（印章旁邊）的「邊逛邊聽」播放器在 `js/player.js`：播 `music.js` 裡的曲子，播完接下一首；不會在一打開網頁時自己開始播，首頁按「走進青丘」或第一次走進地點時才會開始（這個分頁播過就不會再自動播）。
+每一頁右上角的「聽音樂」在 `js/player.js`：播 `music.js` 裡的曲子，播完接下一首，可以調音量。**不會自己開始播**，要讀者按了播放才有聲音。
 音樂在播的時候點網站裡的連結，不會整頁重新載入：新的一頁會放進蓋滿畫面的外框（iframe），播放器留在外面，所以換頁音樂不會斷（網址、標題、上一頁都照常）。
 音樂沒在播時照一般方式換頁；重新整理頁面時會從記住的地方接著播（iPhone 要點一下）。
 
-**沉浸式外殼**（2026-12 改版，`js/world.js` + `css/world.css`，每一頁都有）：
-- 風格是「夜色仙俠」：深藍的夜、金色的線、狐火燈籠。顏色在 `css/world.css` 的 `.w-body` 一次換掉（`--gold-ui`、`--panel`、`--night` 等）；`--moling` 現在是金色、會拿來當按鈕底色，上面的字要用深色 `#1a1530`。
-- 整個畫面就是青丘的夜：地圖上有飄過的雲、老船公的雲船、飛鳥、星燈巷的燈火、湖面的光、地點的狐火、往上飄的螢火、飄落的雪和櫻花。系統設定「減少動態」的人看到的是不動的版本。
-- **首頁**（`body.w-home`）：第一次打開有開場（夜裡亮起一團狐火、寫出「墨染櫻雪」，每個分頁只播一次，網址加 `?intro` 可以重看）。接著是像遊戲一樣的主畫面（`index.html` 的 `.w-hero`：左邊金字和主選單，右邊墨凌）；按「進入青丘」才走進地圖，「更多」打開糯米的狐火選單。地圖可以拖；點狐火，鏡頭衝進去，就走進那個地方的場景（有插畫用插畫，沒有就用地圖上那一塊）。雲棲渡可以搭雲船去人間地圖，初雪坡可以走進師門圖。
-  網址 `?ch=章號` 是「在地圖上看」一章走過的路；`?place=地點代號` 直接走進那個地方；`#people`、`#places`、`#outside` 打開「青丘的人們」「所有地點」「青丘之外」（外面的連結、最近更新、著作權都在「青丘之外」）。
-- **其他頁**（`body.w-page`）：內容放在一塊金邊的深藍板子上，頁名變成右邊的直排大字，背後是模糊的青丘；鏡頭停在跟這一頁有關的地方（`world.js` 裡的 `FOCUS`）。
-- **糯米**在左下角當嚮導：點她會升起一串狐火，就是網站的選單（`world.js` 裡的 `MENU`，加新頁時記得加進去）。第一次來、還沒選讀到哪裡，她會問一聲。
-- 換頁時夜色從點的地方暈開（`js/veil.js` + `world.js`）；音樂在播的時候換頁交給播放器，音樂不會斷。
-- 每一頁要有：`<head>` 裡的 `css/world.css` 和 `js/veil.js`，`body` 的 `class="w-body w-page"`，最後載入 `js/data/map.js` 和 `js/world.js`。
-- **不要讓它變卡**：會一直動的東西不要用 `filter: blur`、`drop-shadow`、`backdrop-filter`、`mix-blend-mode`；不要每一格畫面去改 `body` 上的 CSS 變數（整頁都要重算）。
-  動畫盡量只動 `transform` 和 `opacity`。背景模糊的時候（內容頁、走進場景）裡面的東西都停下來；滑鼠景深只在首頁、直接改那幾層的 `transform`。
+**版面（V2，2026-12 改版）**：水墨、宣紙底、玉石青；改了什麼、用了哪些素材、測試結果在 `docs/V2改版紀錄.md`。
+- **顏色**都在 `css/style.css` 最上面：`:root` 是白天，`[data-q-theme="night"]` 是夜色。預設白天，讀者在頁首的雲或「更多」裡換，會記在這台電腦（`localStorage` 的 `qingqiu.v2`）。加新的顏色時兩邊都要寫，文字和底色的對比至少 4.5：1。
+- **首頁和地圖是同一頁**，看網址決定：`index.html` 首頁（`#people`、`#places`、`#outside` 是裡面的段落）、`#map` 青丘地圖、`?map=renjian` 人間地圖、`?map=shimen` 師門圖、`?place=地點代號` 打開那個地方的抽屜、`?ch=章號` 一章一章看。上一頁、重新整理、把網址傳給別人都會回到同一個畫面。
+- **地圖座標**直接用 `js/data/map.js` 的原圖像素，圖和狐火在同一層一起移動縮放，不用另外換算。粉色狐火是小說裡的地方，藍色是地圖上才有的地名。
+- **開場**只有第一次來才播，網址加 `?intro` 可以重看。`<html>` 上面會掛 `intro` 這個 class，所以 css 要寫 `body .intro`，只寫 `.intro` 會把整頁藏起來。
+- **糯米**在右下角，手機在底部導覽的正中間；可以收起來。每一頁的招呼在 `js/guide.js` 的 `LINES`，第一次來的介紹在 `STEPS`。
+- 每一頁要有：`<head>` 裡的 `css/style.css`、`js/boot.js`，接著是 `defer` 的資料檔、`common.js`、`player.js`、`guide.js`、那一頁自己的程式（順序不能換）；`body` 要有 `data-page`，有劇情的頁面再加 `data-spoiler`（標題下面會出現「目前讀到哪裡」）。
+- 改了 css 或 js 要讓大家馬上看到新的，就把每一頁的 `?v=2` 一起加一號（每一頁都要同一個數字）。
+- **不要讓它變卡**：會動的東西只動 `transform` 和 `opacity`，不要用 `filter: blur`、`drop-shadow`、`backdrop-filter`、`mix-blend-mode`；看不到的時候要停下來。「更多」裡可以關掉動畫，系統設定「減少動態」的人預設就是關的。
 
 **讓 Google 找得到**：
 - 每一頁的 `<title>`、`description`、`canonical` 都不一樣；地點頁由 `js/place.js` 的 `setSeo()` 依 `?id=` 設定，只用不劇透的介紹（`safe` 或序章就出現的地點）。
-- `sitemap.xml` 是 `node tools/make_sitemap.mjs` 產生的：**新增頁面或地點以後，執行一次再推上去**。
+- `sitemap.xml` 和首頁給搜尋引擎看的地點清單是 `node tools/make_sitemap.mjs` 產生的：**新增頁面或地點以後，執行一次再推上去**。
 - `robots.txt` 寫了 sitemap 的位置（GitHub Pages 的專案網站，Google 主要是從 Search Console 拿到 sitemap）。
 - Google Search Console 的驗證 meta 標籤放在 `index.html` 的 `<head>`。
 
