@@ -18,7 +18,6 @@ OUT = os.path.join(HERE, '..', 'images', 'v3')
 ART = r'C:\Users\User\Desktop\墨染櫻雪\AI原圖'
 MAPS = os.path.join(ART, '青丘地圖與場景')
 V2 = os.environ.get('QQ_V2', '')  # V2 素材包解開以後的 assets 資料夾；要重做三張區域風景的時候才需要
-A = os.path.join(MAPS, '九景水墨幻境画卷.png')      # 青丘的九個地方
 B = os.path.join(MAPS, '九景四时幻想山河卷.png')    # 雲野、人間、遠方的九個地方
 V3 = os.path.join(MAPS, 'V3場景')
 KEY = os.path.join(ART, '橫幅與合照', '雪樱月下的狐仙灯会.png')
@@ -32,11 +31,7 @@ def cell(path, i, rows=((11, 334), (349, 669), (687, 1011))):
 
 
 SRC = {
-    # 青丘（原本就有的風景）
-    'songtaoshan': cell(A, 0), 'qingqiu-zhidian': cell(A, 1), 'shiqingxia': cell(A, 2),
-    'yuejianyuan': cell(A, 3),
-    'nanbian-yinglin': cell(A, 6), 'gujingcun': cell(A, 7),
-    # 雲野、人間、遠方
+    # 雲野、人間、遠方（原本就有的風景）
     'taolin': cell(B, 1), 'jinghu': cell(B, 2), 'zhuyingpo': cell(B, 3), 'sangxi': cell(B, 4),
     'jingcheng': cell(B, 6), 'liehu-xiaowu': cell(B, 7),
     # V2 素材包的區域風景
@@ -49,6 +44,8 @@ SRC = {
         'zhaoxiaan', 'yinghuoxi', 'cuihulin', 'beichendao', 'chaoyinwan', 'fubeijiao',
         'chuxuepo', 'baiyuetai', 'xingdengxiang', 'yunye', 'yunye-bloom',
         'yunqidu', 'leijietai', 'xinghuacun', 'daoxiangli', 'beifang-bingyuan',
+        'songtaoshan', 'qingqiu-zhidian', 'shiqingxia', 'yuejianyuan', 'gujingcun',
+        'nanbian-yinglin', 'nanbian-yinglin-hut',  # hut：第二十章搭了小屋以後的樣子
         'zhaozhao-jia', 'zhaozhao-jia-bloom')},  # bloom：第三十七章櫻花開了以後的樣子
 }
 

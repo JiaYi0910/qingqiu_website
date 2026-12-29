@@ -122,7 +122,7 @@ GitHub 的排程留著當備援：電腦那天沒開，晚上還是會補上。
 - **開場**只有第一次來才播，網址加 `?intro` 可以重看。`<html>` 上面會掛 `intro` 這個 class，所以 css 要寫 `body .intro`，只寫 `.intro` 會把整頁藏起來。
 - **糯米**在左下角，羅盤裡的「糯米提示」可以關。她只講畫面怎麼用、不講劇情：每一頁的提示在 `js/guide.js` 的 `LINES`，第一次來的介紹在 `STEPS`。
 - 每一頁要有：`<head>` 裡的 `css/style.css`、`js/boot.js`，接著是 `defer` 的資料檔、`common.js`、`ambience.js`、`player.js`、`guide.js`、那一頁自己的程式（順序不能換）；`body` 要有 `data-page`。
-- 改了 css 或 js 要讓大家馬上看到新的，就把每一頁的 `?v=7` 一起加一號（每一頁都要同一個數字）。
+- 改了 css 或 js 要讓大家馬上看到新的，就把每一頁的 `?v=8` 一起加一號（每一頁都要同一個數字）。
 - **不要讓它變卡**：會動的東西只動 `transform` 和 `opacity`，不要用 `filter: blur`、`drop-shadow`、`backdrop-filter`、`mix-blend-mode`；看不到的時候要停下來。羅盤裡可以關掉動畫，系統設定「減少動態」的人預設就是關的。
 
 **讓 Google 找得到**：

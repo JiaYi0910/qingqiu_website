@@ -2,7 +2,7 @@
 // 這裡只放「畫面」，文字都在 places.js、items.js、chapters.js，不要在這裡寫故事。
 //   bg     背景圖 images/v3/s-代號.webp（用 tools/make_scenes.py 做）；不寫就是地點自己的代號
 //   view   一開始看哪裡 [x%, y%, 放大幾倍]，可以省略；同一張圖給兩個地方用的時候，用這個分開
-//   fx     環境動畫（js/ambience.js：snow blizzard rain petals white red leaves fireflies motes embers mist ripples thunder）
+//   fx     環境動畫（js/ambience.js：snow blizzard rain petals white red leaves gold fireflies motes embers mist ripples thunder）
 //   sound  環境音（breeze wind snow blizzard rain stream fall lake sea thunder night chimes lanterns）
 //   sign   寫著地名的木牌放在圖上的哪裡 [x%, y%]
 //   objs   可以看的東西，位置是圖上的 [x%, y%]：
@@ -24,23 +24,27 @@ QQ.scenes = {
       { to: 'shimen', label: '走進山門', at: [37, 41] },
     ],
   },
-  songtaoshan: { view: [40, 45], fx: 'snow', sound: 'wind', objs: [{ b: 0, label: '針葉上的雪', at: [20, 34] }, { b: 1, label: '松濤山的影子', at: [66, 26] }, { q: 0, at: [47, 62] }] },
-  'qingqiu-zhidian': { view: [45, 40], fx: 'mist thunder', sound: 'thunder', objs: [{ b: 0, label: '山頂的雲', at: [44, 17] }, { to: 'baiyuetai', label: '往拜月台', at: [22, 60] }, { to: 'leijietai', label: '往雷劫台', at: [76, 54] }] },
+  songtaoshan: { view: [46, 50], fx: 'snow', sound: 'wind', sign: [46, 85], objs: [{ b: 0, label: '針葉上的雪', at: [23, 40] }, { b: 1, label: '松濤山的影子', at: [55, 21] }, { q: 0, at: [48, 60] }] },
+  'qingqiu-zhidian': { view: [44, 40], fx: 'mist thunder', sound: 'thunder', sign: [45, 79], objs: [{ b: 0, label: '山頂的雲', at: [36, 15] }, { to: 'baiyuetai', label: '往拜月台', at: [34, 42] }, { to: 'leijietai', label: '往雷劫台', at: [53.5, 17.5] }] },
   baiyuetai: {
     view: [44, 50], fx: 'motes mist', sound: 'night', sign: [55, 80],
     objs: [{ b: 0, label: '白玉石上的月光', at: [42, 66] }, { b: 1, label: '從台上往下看', at: [74, 63] }, { b: 2, label: '南邊那片霧', at: [77, 40] }, { b: 3, label: '雲海的盡頭', at: [85, 78] }, { b: 4, label: '一千零八階', at: [26.5, 82] }, { q: 0, at: [39, 22] }, { q: 1, at: [21, 47] }],
   },
   leijietai: { view: [55, 55], fx: 'thunder mist', sound: 'thunder', sign: [31, 85], objs: [{ s: 0, at: [74, 59] }, { b: 0, label: '石欄外面', at: [19, 76] }, { b: 1, label: '台的正中間', at: [52, 55] }, { b: 2, label: '雲裡', at: [70, 20] }, { q: 0, at: [36, 58] }] },
-  shiqingxia: { view: [55, 42], fx: 'petals mist', sound: 'fall', objs: [{ b: 0, label: '崖頂的老桃樹', at: [76, 24] }, { b: 1, label: '陡峭的崖邊', at: [58, 45] }, { q: 0, at: [30, 58] }] },
-  yuejianyuan: { view: [45, 50], fx: 'motes', sound: 'night', objs: [{ b: 0, label: '會唱歌的白兔', at: [55, 68] }, { b: 1, label: '靈氣最濃的草原', at: [27, 58] }] },
+  shiqingxia: { view: [60, 45], fx: 'gold mist', sound: 'fall', sign: [69, 50], objs: [{ b: 0, label: '崖頂的老桃樹', at: [70, 20] }, { b: 1, label: '陡峭的崖邊', at: [27, 45] }, { q: 0, at: [50.5, 31] }] },
+  yuejianyuan: { view: [43, 50], fx: 'motes', sound: 'night', sign: [50.5, 83], objs: [{ b: 0, label: '會唱歌的白兔', at: [46.5, 63] }, { b: 1, label: '靈氣最濃的草原', at: [33.5, 52] }] },
   xingdengxiang: {
     view: [50, 50], fx: 'embers', sound: 'lanterns', sign: [66, 80],
     objs: [{ s: 0, at: [90, 62] }, { s: 1, at: [29, 48] }, { s: 2, at: [12, 37] }, { s: 3, at: [68, 55] }, { s: 4, at: [34, 69] }, { b: 0, label: '白天的燈', at: [19, 15] }, { b: 1, label: '燈會那晚', at: [49.6, 22] }, { b: 2, label: '每年的燈會', at: [57, 41] }, { b: 3, label: '一百多年後的正月十五', at: [52, 78] }, { q: 0, at: [75, 67] }, { q: 1, at: [20.5, 62] }, { q: 2, at: [60, 63] }],
   },
   daoxiangli: { view: [40, 50], fx: 'fireflies', sound: 'night', sign: [41, 80], objs: [{ b: 0, label: '往南的田', at: [60, 56] }, { b: 1, label: '稻草人', at: [17, 44] }] },
   yunqidu: { view: [62, 55], fx: 'mist leaves', sound: 'breeze', sign: [36, 82], objs: [{ s: 0, at: [86, 33] }, { b: 0, label: '渡口的雲', at: [72, 78] }, { b: 1, label: '岸邊', at: [54, 86] }, { b: 2, label: '那片霧', at: [22, 44] }, { q: 0, at: [60.5, 65] }, { to: 'renjian', label: '搭老船公的雲，去人間', at: [31, 63] }] },
-  'nanbian-yinglin': { view: [45, 50], fx: 'petals', sound: 'breeze', objs: [{ b: 0, label: '最深的樹洞', at: [73, 62] }, { b: 1, label: '櫻樹下的小屋', at: [32, 54] }, { q: 0, at: [50, 28] }] },
-  gujingcun: { view: [40, 55], fx: 'mist petals', sound: 'stream', objs: [{ b: 0, label: '白鬍子的老爺爺', at: [36, 66] }] },
+  'nanbian-yinglin': {
+    view: [57, 55], fx: 'petals', sound: 'breeze', sign: [57, 84],
+    later: { level: 20, bg: 'nanbian-yinglin-hut', view: [32, 55], sign: [33, 84] }, // 小屋是第二十章才搭的；兩張圖的位置一樣
+    objs: [{ b: 0, label: '最深的樹洞', at: [66.5, 72] }, { b: 1, label: '櫻樹下的小屋', at: [29, 57] }, { q: 0, at: [50, 28] }],
+  },
+  gujingcun: { view: [40, 55], fx: 'petals', sound: 'stream', sign: [50, 82], objs: [{ b: 0, label: '白鬍子的老爺爺', at: [35.7, 59] }] },
   // ───────────── 雲野 ─────────────
   // 讀到第三十七章，遠遠就看得到昭昭家門口開了花；兩張圖的位置一樣
   yunye: { view: [40, 50], fx: 'leaves', sound: 'chimes', later: { level: 37, bg: 'yunye-bloom', fx: 'petals' }, objs: [{ b: 0, label: '這片草野', at: [58, 77] }, { b: 1, label: '不下雪的地方', at: [66, 40] }, { q: 0, at: [21, 54] }, { to: 'zhaozhao-jia', label: '往昭昭的家', at: [33.5, 68] }] },

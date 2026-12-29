@@ -276,7 +276,7 @@ body.qq-shell-ready > *:not(.player):not(.shell-frame) { display: none !importan
 @keyframes fx-rain { from { transform: none; } to { transform: translate(-22px, 220px); } }
 @keyframes fx-rain2 { from { transform: none; } to { transform: translate(-14px, 140px); } }
 .fx-petal { left: var(--x); top: -30px; width: 20px; height: 20px; background: url(../images/v3/petal.svg) center / contain no-repeat; scale: var(--s); animation: fx-fall calc(var(--t) * 1.2) linear var(--d) infinite, fx-sway 4.6s ease-in-out var(--d) infinite alternate; }
-.fx-petal.is-white { background-image: url(../images/v3/petal-white.svg); } .fx-petal.is-red { background-image: url(../images/v3/petal-red.svg); } .fx-petal.is-leaf { background-image: url(../images/v3/leaf.svg); }
+.fx-petal.is-white { background-image: url(../images/v3/petal-white.svg); } .fx-petal.is-red { background-image: url(../images/v3/petal-red.svg); } .fx-petal.is-leaf { background-image: url(../images/v3/leaf.svg); } .fx-petal.is-gold { background-image: url(../images/v3/leaf-gold.svg); }
 @keyframes fx-fall { from { transform: translate3d(0, 0, 0) rotate(0); } to { transform: translate3d(-14vw, 112vh, 0) rotate(420deg); } }
 @keyframes fx-sway { from { translate: -26px 0; } to { translate: 30px 0; } }
 .fx-fly, .fx-mote, .fx-ember { left: var(--x); top: var(--y); width: 14px; height: 14px; border-radius: 50%; scale: var(--s); background: radial-gradient(circle, #fffbd0 18%, rgba(230, 236, 120, .6) 34%, transparent 68%); animation: fx-glow calc(var(--t) * .45) ease-in-out var(--d) infinite alternate, fx-drift var(--t) ease-in-out var(--d) infinite alternate; }

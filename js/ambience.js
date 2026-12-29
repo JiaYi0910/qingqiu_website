@@ -20,6 +20,7 @@
     white: () => many('fx-petal is-white', 14, 8),
     red: () => many('fx-petal is-red', 10, 6),
     leaves: () => many('fx-petal is-leaf', 10, 6),
+    gold: () => many('fx-petal is-gold', 10, 6),
     fireflies: () => many('fx-fly', 14, 9),
     motes: () => many('fx-mote', 14, 9),
     embers: () => many('fx-ember', 14, 8),
