@@ -4,7 +4,7 @@
 //   view   一開始看哪裡 [x%, y%, 放大幾倍]，可以省略；同一張圖給兩個地方用的時候，用這個分開
 //   fx     環境動畫（js/ambience.js：snow blizzard rain petals white red leaves fireflies motes embers mist ripples thunder）
 //   sound  環境音（breeze wind snow blizzard rain stream fall lake sea thunder night chimes lanterns）
-//   sign   背景是從地圖切的：木牌在圖上的位置 [x%, y%]
+//   sign   寫著地名的木牌放在圖上的哪裡 [x%, y%]
 //   objs   可以看的東西，位置是圖上的 [x%, y%]：
 //            s 第幾個小地方（places.js 的 spots，從 0 算）、b 第幾段介紹（body）、q 第幾句原文（quotes）、
 //            to 走到另一個地方；label 是沒讀過會先藏起來的短名字，用原文裡的詞
@@ -43,14 +43,14 @@ QQ.scenes = {
   // ───────────── 雲野 ─────────────
   yunye: { view: [40, 50], fx: 'leaves', sound: 'chimes', objs: [{ b: 0, label: '這片草野', at: [58, 66] }, { b: 1, label: '不下雪的地方', at: [66, 34] }, { q: 0, at: [30, 52] }, { to: 'zhaozhao-jia', label: '往昭昭的家', at: [12, 44] }] },
   'zhaozhao-jia': {
-    view: [48, 55], fx: 'petals', sound: 'chimes', sign: [50.8, 25], need: true,
-    objs: [{ s: 0, at: [16, 74] }, { s: 1, at: [29, 47] }, { s: 2, at: [79, 50] }, { s: 3, at: [89, 32] }, { s: 4, at: [51, 62] }, { s: 5, at: [84, 74] }, { s: 6, at: [40, 74] }, { s: 7, at: [17, 55] }, { s: 8, at: [66, 80] }, { q: 0, at: [7, 57] }, { q: 1, at: [70, 38] }],
+    view: [50, 45], fx: 'petals', sound: 'chimes', sign: [50, 84], need: true, // 要換的時候注意：墨色櫻花第三十二章才種下、第三十七章才開花
+    objs: [{ s: 0, at: [54, 41] }, { s: 1, at: [63, 57] }, { s: 2, at: [42, 10] }, { s: 3, at: [68, 20] }, { s: 4, at: [19, 45] }, { s: 5, at: [47, 28] }, { s: 6, at: [6, 33] }, { s: 7, at: [15, 13] }, { s: 8, at: [87, 29] }, { q: 0, at: [57, 75] }, { q: 1, at: [79, 55] }],
   },
   taolin: { view: [40, 45], fx: 'petals leaves', sound: 'breeze', objs: [{ b: 0, label: '最大最紅的蜜桃', at: [22, 24] }, { b: 1, label: '一整個早上的桃子', at: [43, 78] }, { q: 0, at: [66, 52] }] },
   jinghu: { view: [50, 50], fx: 'ripples', sound: 'lake', objs: [{ b: 0, label: '鏡湖邊', at: [18, 76] }, { b: 1, label: '湖邊的兩個人', at: [79, 64] }, { q: 0, at: [48, 58] }] },
   zhuyingpo: { view: [50, 50], fx: 'leaves fireflies', sound: 'night', objs: [{ b: 0, label: '竹影坡上的月亮', at: [69, 20] }] },
   // ───────────── 人間 ─────────────
-  liuduzhen: { view: [50, 55], fx: 'rain mist', sound: 'rain', sign: [60, 29], need: true, objs: [{ s: 0, at: [48, 63] }, { s: 1, at: [84, 46] }, { s: 2, at: [64, 53] }, { s: 3, at: [40, 46] }, { b: 0, label: '人間的雨', at: [22, 40] }, { q: 0, at: [75, 66] }] },
+  liuduzhen: { view: [60, 48], fx: 'leaves', sound: 'stream', sign: [53, 61], objs: [{ s: 0, at: [23, 44] }, { s: 1, at: [86, 21] }, { s: 2, at: [88, 48] }, { s: 3, at: [64, 46] }, { b: 0, label: '人間的雨', at: [48, 15] }, { q: 0, at: [77, 66] }] },
   sangxi: { view: [40, 50], fx: 'snow', sound: 'snow', objs: [{ s: 0, at: [32, 34] }, { s: 1, at: [70, 48] }, { b: 0, label: '老桑樹下的娘', at: [54, 60] }, { b: 1, label: '樹底下', at: [40, 76] }, { q: 0, at: [84, 66] }] },
   xinghuacun: { view: [45, 50], fx: 'white', sound: 'breeze', objs: [{ s: 0, at: [36, 54] }, { s: 1, at: [16, 30] }, { s: 2, at: [82, 24] }, { b: 0, label: '搬來的那一年', at: [58, 74] }, { b: 1, label: '那年冬天', at: [66, 48] }, { b: 2, label: '第十二年的春天', at: [88, 58] }] },
   jingcheng: { view: [50, 50], fx: 'embers', sound: 'lanterns', objs: [{ b: 0, label: '寄回杏花村的信', at: [48, 58] }, { q: 0, at: [74, 40] }] },
@@ -58,18 +58,18 @@ QQ.scenes = {
   // ───────────── 遠方 ─────────────
   'beifang-bingyuan': { view: [55, 50], fx: 'blizzard', sound: 'blizzard', objs: [{ s: 0, at: [70, 58] }, { s: 1, at: [77, 22] }, { b: 0, label: '一張床、一張桌子、一盞燈', at: [58, 74] }, { b: 1, label: '往北走的路上', at: [38, 60] }, { b: 2, label: '往北望', at: [18, 34] }, { q: 0, at: [30, 46] }] },
   // ───────────── 只在地圖上的地名（小說裡沒有寫到） ─────────────
-  shanchaling: { fx: 'red', sound: 'breeze', sign: [38.2, 35.3], need: true },
-  xiawuquan: { fx: 'mist', sound: 'fall', sign: [39.3, 70], need: true },
-  zhaoxiaan: { view: [50, 50], fx: 'petals ripples', sound: 'lake', sign: [53.6, 43.7], need: true },
+  shanchaling: { view: [62, 50], fx: 'red', sound: 'breeze', sign: [56, 79] },
+  xiawuquan: { view: [58, 50], fx: 'mist', sound: 'fall', sign: [55, 78] },
+  zhaoxiaan: { view: [38, 50], fx: 'petals ripples', sound: 'lake', sign: [43, 64] },
   cuihu: { bg: 'emerald-lake', view: [50, 62], fx: 'ripples', sound: 'lake', objs: [{ sign: true, at: [40, 68] }] },
-  beichendao: { bg: 'emerald-lake', view: [58, 40, 1.35], fx: 'motes ripples', sound: 'lake', objs: [{ sign: true, at: [58, 50] }], need: true },
-  cuihulin: { fx: 'leaves', sound: 'breeze', sign: [40.9, 33.5], need: true },
-  yinghuoxi: { fx: 'fireflies', sound: 'stream', sign: [57.3, 85], need: true },
-  tingyuting: { fx: 'rain', sound: 'rain', sign: [49.6, 51], need: true },
-  guhuaizhen: { fx: 'leaves', sound: 'breeze', sign: [42.3, 40.5], need: true },
+  beichendao: { view: [56, 45], fx: 'motes ripples', sound: 'lake', sign: [59, 60] },
+  cuihulin: { view: [38, 50], fx: 'leaves', sound: 'breeze', sign: [37, 74] },
+  yinghuoxi: { view: [50, 50], fx: 'fireflies', sound: 'stream', sign: [40, 70] },
+  tingyuting: { view: [62, 45], fx: 'rain', sound: 'rain', sign: [61, 53] },
+  guhuaizhen: { view: [55, 45], fx: 'leaves', sound: 'breeze', sign: [56, 74] },
   donghai: { bg: 'eastern-sea', view: [60, 40], fx: 'mist', sound: 'sea', objs: [{ sign: true, at: [70, 45] }] },
-  chaoyinwan: { bg: 'eastern-sea', view: [38, 28, 1.3], fx: 'mist ripples', sound: 'sea', objs: [{ sign: true, at: [52, 32] }], need: true },
-  fubeijiao: { bg: 'eastern-sea', view: [40, 84, 1.3], fx: 'motes', sound: 'sea', objs: [{ sign: true, at: [44, 78] }], need: true },
-  mailangtian: { fx: 'leaves', sound: 'wind', sign: [22.8, 50], need: true },
-  fenglinggu: { fx: 'leaves mist', sound: 'chimes', sign: [38.4, 52.3], need: true },
+  chaoyinwan: { view: [60, 50], fx: 'ripples', sound: 'sea', sign: [54, 70] },
+  fubeijiao: { view: [52, 42], fx: 'mist', sound: 'sea', sign: [46, 63] },
+  mailangtian: { view: [62, 45], fx: 'leaves', sound: 'wind', sign: [65, 68] },
+  fenglinggu: { view: [45, 45], fx: 'leaves mist', sound: 'chimes', sign: [40, 75] },
 };
