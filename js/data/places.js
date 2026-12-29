@@ -231,7 +231,7 @@ QQ.places = [
   },
   {
     id: 'nanbian-yinglin',
-    art: { src: 'images/places/nanbian-yinglin.webp' },
+    art: { src: 'images/places/nanbian-yinglin.webp', later: { level: 20, src: 'images/places/nanbian-yinglin-hut.webp' } },
     name: '南邊的櫻林',
     region: 'qingqiu',
     tagline: '昭昭出生的地方。春天滿山的櫻花，開得像雲一樣。',
