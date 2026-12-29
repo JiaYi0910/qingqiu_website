@@ -284,7 +284,7 @@
   const VEILED = 'images/v2/hero.webp';
   const isOpen = (p) => QQ.isRead(QQ.placeFirst(p.id)) || opened.has(p.id);
   function bgOf(p, open) {
-    const sc = (QQ.scenes || {})[p.id] || {};
+    const sc = QQ.scene(p.id);
     if (!open || (p.art && !QQ.isRead(p.art.spoiler || 0) && !opened.has(p.id))) return VEILED;
     return sc.bg || sc.sound ? `images/v3/s-${sc.bg || p.id}.webp` : (p.art && p.art.src) || VEILED;
   }
@@ -293,7 +293,7 @@
   function show(p) {
     P = p;
     const open = isOpen(p);
-    const sc = (QQ.scenes || {})[p.id] || {};
+    const sc = QQ.scene(p.id);
     const src = bgOf(p, open);
     const veiled = src === VEILED;
     QQ.closeDialog(true);

@@ -51,9 +51,8 @@ SRC = {
     # 阿知 2026-12-29 補的 V3 場景（2400×1600）
     **{n: (os.path.join(V3, n + '.png'), None) for n in (
         'liuduzhen', 'guhuaizhen', 'mailangtian', 'fenglinggu', 'shanchaling', 'tingyuting', 'xiawuquan',
-        'zhaoxiaan', 'yinghuoxi', 'cuihulin', 'beichendao', 'chaoyinwan', 'fubeijiao')},
-    # 昭昭的家：只取右邊。左邊那棵樹畫成全黑的，跟小說不一樣（粉色、花瓣邊緣有淡淡的墨色，種在籬笆門旁），而且第三十七章才開花
-    'zhaozhao-jia': (os.path.join(V3, 'zhaozhao-jia.png'), (720, 490, 2400, 1600)),
+        'zhaoxiaan', 'yinghuoxi', 'cuihulin', 'beichendao', 'chaoyinwan', 'fubeijiao',
+        'zhaozhao-jia', 'zhaozhao-jia-bloom')},  # bloom：第三十七章櫻花開了以後的家
 }
 
 

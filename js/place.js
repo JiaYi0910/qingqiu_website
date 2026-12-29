@@ -119,7 +119,7 @@
     main.innerHTML = render(p);
     // 卷宗後面的風景：讀到了才用這個地方自己的圖
     const bg = QQ.sceneSrc(p.id);
-    const sc = (QQ.scenes || {})[p.id] || {};
+    const sc = QQ.scene(p.id);
     if (bg) QQ.stage(bg, sc.fx, sc.sound);
     if (QQ.isRead(QQ.placeFirst(p.id))) QQ.visit(p.id);
     QQ.openHash(); // 從師門圖點進來（#spot-3）：捲到那個小地方

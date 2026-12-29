@@ -8,6 +8,7 @@
 //   objs   可以看的東西，位置是圖上的 [x%, y%]：
 //            s 第幾個小地方（places.js 的 spots，從 0 算）、b 第幾段介紹（body）、q 第幾句原文（quotes）、
 //            to 走到另一個地方；label 是沒讀過會先藏起來的短名字，用原文裡的詞
+//   later  讀到第幾章以後會變樣子：{ level: 37, bg: …, fx: … }，寫了的欄位換掉，其他照舊
 //   need   還缺的素材（給阿知的清單，docs/V3缺少素材清單.md 用）
 // 新增一個地點以後，這裡不寫也可以：背景會用地圖的那一塊，東西會自動排開。
 
@@ -43,8 +44,9 @@ QQ.scenes = {
   // ───────────── 雲野 ─────────────
   yunye: { view: [40, 50], fx: 'leaves', sound: 'chimes', objs: [{ b: 0, label: '這片草野', at: [58, 66] }, { b: 1, label: '不下雪的地方', at: [66, 34] }, { q: 0, at: [30, 52] }, { to: 'zhaozhao-jia', label: '往昭昭的家', at: [12, 44] }] },
   'zhaozhao-jia': {
-    view: [50, 45], fx: 'petals', sound: 'chimes', sign: [50, 84], need: true, // 要換的時候注意：墨色櫻花第三十二章才種下、第三十七章才開花
-    objs: [{ s: 0, at: [54, 41] }, { s: 1, at: [63, 57] }, { s: 2, at: [42, 10] }, { s: 3, at: [68, 20] }, { s: 4, at: [19, 45] }, { s: 5, at: [47, 28] }, { s: 6, at: [6, 33] }, { s: 7, at: [15, 13] }, { s: 8, at: [87, 29] }, { q: 0, at: [57, 75] }, { q: 1, at: [79, 55] }],
+    view: [64, 52], fx: 'leaves', sound: 'chimes', sign: [60.5, 83],
+    later: { level: 37, bg: 'zhaozhao-jia-bloom', fx: 'petals' }, // 墨色櫻花第三十七章才開花；兩張圖的位置一樣，狐火不用改
+    objs: [{ s: 0, at: [67.5, 57] }, { s: 1, at: [75.5, 61] }, { s: 2, at: [60, 34] }, { s: 3, at: [6.5, 41] }, { s: 4, at: [45, 57] }, { s: 5, at: [63, 66] }, { s: 6, at: [24.5, 53] }, { s: 7, at: [15.7, 48] }, { s: 8, at: [88.5, 46] }, { q: 0, at: [67.5, 76] }, { q: 1, at: [84, 69] }],
   },
   taolin: { view: [40, 45], fx: 'petals leaves', sound: 'breeze', objs: [{ b: 0, label: '最大最紅的蜜桃', at: [22, 24] }, { b: 1, label: '一整個早上的桃子', at: [43, 78] }, { q: 0, at: [66, 52] }] },
   jinghu: { view: [50, 50], fx: 'ripples', sound: 'lake', objs: [{ b: 0, label: '鏡湖邊', at: [18, 76] }, { b: 1, label: '湖邊的兩個人', at: [79, 64] }, { q: 0, at: [48, 58] }] },

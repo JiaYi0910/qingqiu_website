@@ -148,7 +148,7 @@
       const p = portraitOf(c);
       const first = QQ.charFirst(c.id);
       const bg = known ? (c.places || []).map(QQ.sceneSrc).find(Boolean) : '';
-      const sc = bg && (QQ.scenes || {})[(c.places || []).find((id) => QQ.sceneSrc(id) === bg)];
+      const sc = bg && QQ.scene((c.places || []).find((id) => QQ.sceneSrc(id) === bg));
       QQ.stage(bg || '', (sc && sc.fx) || 'mist', (sc && sc.sound) || 'breeze');
       room.classList.add('is-far');
       who.hidden = false;

@@ -9,7 +9,7 @@
   function stampHtml(p, visited) {
     const known = QQ.isRead(QQ.placeFirst(p.id));
     const been = visited.includes(p.id);
-    const sc = (QQ.scenes || {})[p.id] || {};
+    const sc = QQ.scene(p.id);
     const n = been ? QQ.sceneCount(p) : null;
     const note = !known ? `${QQ.chapterLabel(QQ.placeFirst(p.id))}` : been ? (n.all ? (n.seen >= n.all ? '都看過了' : `看過 ${n.seen}／${n.all}`) : '') : '還沒去';
     const veiled = !QQ.isRead((p.art && p.art.spoiler) || 0);

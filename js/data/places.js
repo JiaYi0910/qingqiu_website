@@ -278,7 +278,7 @@ QQ.places = [
     parent: 'yunye',
     tagline: '籬笆門口有一盞燈，和一棵墨色的櫻花。',
     where: '雲野的草野上，隔著籬笆就是隔壁阿婆家。',
-    art: { src: 'images/places/zhaozhao-jia.webp' },
+    art: { src: 'images/places/zhaozhao-jia.webp', later: { level: 37, src: 'images/places/zhaozhao-jia-bloom.webp' } },
     body: [
       { level: 10, text: '院子裡有桃樹、桂花樹和一塊從河邊搬回來的大石頭。昭昭每年桂花一開就蒸一籠桂花糕；糯米最常待的地方，是灶房門口和桃樹底下。' },
       { level: 32, text: '院子門口那盞燈，夜裡一直亮著。墨凌回來那年，在籬笆外燈照不到的地方站了六天，下雪了才走進燈光裡。兩人半夜把他從冰原帶回來的櫻花枝，種在籬笆門旁、燈的底下。' },

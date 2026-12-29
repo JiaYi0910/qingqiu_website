@@ -222,7 +222,7 @@
   // 一個地方的背景圖：還沒讀到、或圖裡畫到後面劇情的，回傳空的（改用這一頁原本的雲海）
   QQ.sceneSrc = function (id) {
     const p = QQ.place(id);
-    const sc = (QQ.scenes || {})[id];
-    return p && sc && QQ.isRead(QQ.placeFirst(id)) && QQ.isRead((p.art && p.art.spoiler) || 0) ? `images/v3/s-${sc.bg || id}.webp` : '';
+    const sc = QQ.scene(id);
+    return p && (QQ.scenes || {})[id] && QQ.isRead(QQ.placeFirst(id)) && QQ.isRead((p.art && p.art.spoiler) || 0) ? `images/v3/s-${sc.bg || id}.webp` : '';
   };
 })();

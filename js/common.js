@@ -417,10 +417,16 @@
     return QQ.guard(QQ.imageLevel(im), html, 'fig');
   };
 
+  // ---------- 後來會變樣子的地方 ----------
+  // scenes.js 和 places.js 的 art 可以寫 later：{ level: 第幾章, 要換掉的欄位 }，讀到那一章才換成後來的樣子
+  QQ.nowOf = (x) => (x && x.later && QQ.isRead(x.later.level) ? { ...x, ...x.later } : x);
+  QQ.scene = (id) => QQ.nowOf((QQ.scenes || {})[id]) || {};
+
   // ---------- 地點的風景圖 ----------
   // art 是這個地方的風景（放在最前面當大圖），後面接 images 裡的章節插畫
   QQ.placeImages = function (p) {
-    const art = p.art ? [{ src: p.art.src, caption: p.name, spoiler: p.art.spoiler || 0 }] : [];
+    const now = QQ.nowOf(p.art);
+    const art = now ? [{ src: now.src, caption: p.name, spoiler: now.spoiler || 0 }] : [];
     return art.concat(p.images || []);
   };
 
