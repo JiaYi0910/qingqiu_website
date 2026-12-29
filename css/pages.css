@@ -5,9 +5,9 @@
 html:not(.js) .room { padding: 20px; }
 body[data-page="characters"] { --scene: var(--hero); }
 body[data-page="chapters"] { --scene: url(../images/v3/s-yunqidu.webp); }
-body[data-page="timeline"] { --scene: url(../images/v3/s-north-snow.webp); }
+body[data-page="timeline"] { --scene: url(../images/v3/s-chuxuepo.webp); }
 body[data-page="items"] { --scene: url(../images/v3/s-gujingcun.webp); }
-body[data-page="lore"] { --scene: url(../images/v3/s-jade-peaks.webp); }
+body[data-page="lore"] { --scene: url(../images/v3/s-baiyuetai.webp); }
 body[data-page="quotes"] { --scene: url(../images/v3/s-nanbian-yinglin.webp); }
 body[data-page="music"] { --scene: url(../images/v3/s-yuejianyuan.webp); }
 body[data-page="au"] { --scene: url(../images/v3/s-xinghuacun.webp); }

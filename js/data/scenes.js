@@ -17,32 +17,32 @@ window.QQ = window.QQ || {};
 QQ.scenes = {
   // ───────────── 青丘 ─────────────
   chuxuepo: {
-    bg: 'north-snow', view: [55, 45], fx: 'snow mist', sound: 'snow',
+    view: [44, 50], fx: 'snow mist', sound: 'snow', sign: [66, 57],
     objs: [
-      { s: 3, at: [68, 24] }, { s: 2, at: [65, 48] }, { s: 1, at: [77, 63] }, { s: 0, at: [87, 84] }, { s: 10, at: [40, 80] },
-      { s: 7, at: [30, 27] }, { q: 0, at: [19, 60] }, { q: 1, at: [45, 52] },
-      { to: 'shimen', label: '走進山門', at: [55, 34] },
+      { s: 3, at: [36.7, 21.5] }, { s: 2, at: [50.5, 61.5] }, { s: 1, at: [43.5, 50] }, { s: 0, at: [57.5, 77] }, { s: 10, at: [27, 78] },
+      { s: 7, at: [21, 28] }, { q: 0, at: [52, 31] }, { q: 1, at: [30, 49] },
+      { to: 'shimen', label: '走進山門', at: [37, 41] },
     ],
   },
   songtaoshan: { view: [40, 45], fx: 'snow', sound: 'wind', objs: [{ b: 0, label: '針葉上的雪', at: [20, 34] }, { b: 1, label: '松濤山的影子', at: [66, 26] }, { q: 0, at: [47, 62] }] },
   'qingqiu-zhidian': { view: [45, 40], fx: 'mist thunder', sound: 'thunder', objs: [{ b: 0, label: '山頂的雲', at: [44, 17] }, { to: 'baiyuetai', label: '往拜月台', at: [22, 60] }, { to: 'leijietai', label: '往雷劫台', at: [76, 54] }] },
   baiyuetai: {
-    bg: 'jade-peaks', view: [50, 48], fx: 'motes mist', sound: 'night',
-    objs: [{ b: 0, label: '白玉石上的月光', at: [49, 68] }, { b: 1, label: '從台上往下看', at: [84, 60] }, { b: 2, label: '南邊那片霧', at: [88, 42] }, { b: 3, label: '雲海的盡頭', at: [79, 80] }, { b: 4, label: '一千零八階', at: [22, 80] }, { q: 0, at: [60, 26] }, { q: 1, at: [29, 50] }],
+    view: [44, 50], fx: 'motes mist', sound: 'night', sign: [55, 80],
+    objs: [{ b: 0, label: '白玉石上的月光', at: [42, 66] }, { b: 1, label: '從台上往下看', at: [74, 63] }, { b: 2, label: '南邊那片霧', at: [77, 40] }, { b: 3, label: '雲海的盡頭', at: [85, 78] }, { b: 4, label: '一千零八階', at: [26.5, 82] }, { q: 0, at: [39, 22] }, { q: 1, at: [21, 47] }],
   },
   leijietai: { view: [50, 55], fx: 'thunder mist', sound: 'thunder', objs: [{ s: 0, at: [83, 62] }, { b: 0, label: '石欄外面', at: [18, 60] }, { b: 1, label: '台的正中間', at: [50, 54] }, { b: 2, label: '雲裡', at: [70, 18] }, { q: 0, at: [33, 72] }] },
   shiqingxia: { view: [55, 42], fx: 'petals mist', sound: 'fall', objs: [{ b: 0, label: '崖頂的老桃樹', at: [76, 24] }, { b: 1, label: '陡峭的崖邊', at: [58, 45] }, { q: 0, at: [30, 58] }] },
   yuejianyuan: { view: [45, 50], fx: 'motes', sound: 'night', objs: [{ b: 0, label: '會唱歌的白兔', at: [55, 68] }, { b: 1, label: '靈氣最濃的草原', at: [27, 58] }] },
   xingdengxiang: {
-    view: [50, 50], fx: 'embers', sound: 'lanterns',
-    objs: [{ s: 0, at: [89, 62] }, { s: 1, at: [74, 47] }, { s: 2, at: [10, 60] }, { s: 3, at: [60, 74] }, { s: 4, at: [31, 72] }, { b: 0, label: '白天的燈', at: [22, 22] }, { b: 1, label: '燈會那晚', at: [48, 17] }, { b: 2, label: '每年的燈會', at: [66, 25] }, { b: 3, label: '一百多年後的正月十五', at: [47, 56] }, { q: 0, at: [36, 44] }, { q: 1, at: [21, 45] }, { q: 2, at: [83, 32] }],
+    view: [50, 50], fx: 'embers', sound: 'lanterns', sign: [66, 80],
+    objs: [{ s: 0, at: [90, 62] }, { s: 1, at: [29, 48] }, { s: 2, at: [12, 37] }, { s: 3, at: [68, 55] }, { s: 4, at: [34, 69] }, { b: 0, label: '白天的燈', at: [19, 15] }, { b: 1, label: '燈會那晚', at: [49.6, 22] }, { b: 2, label: '每年的燈會', at: [57, 41] }, { b: 3, label: '一百多年後的正月十五', at: [52, 78] }, { q: 0, at: [75, 67] }, { q: 1, at: [20.5, 62] }, { q: 2, at: [60, 63] }],
   },
   daoxiangli: { view: [45, 50], fx: 'fireflies', sound: 'night', objs: [{ b: 0, label: '往南的田', at: [62, 62] }, { b: 1, label: '稻草人', at: [15, 42] }] },
   yunqidu: { view: [60, 55], fx: 'mist leaves', sound: 'breeze', objs: [{ s: 0, at: [83, 30] }, { b: 0, label: '渡口的雲', at: [70, 74] }, { b: 1, label: '岸邊', at: [50, 84] }, { b: 2, label: '那片霧', at: [22, 47] }, { q: 0, at: [54, 62] }, { to: 'renjian', label: '搭老船公的雲，去人間', at: [33, 68] }] },
   'nanbian-yinglin': { view: [45, 50], fx: 'petals', sound: 'breeze', objs: [{ b: 0, label: '最深的樹洞', at: [73, 62] }, { b: 1, label: '櫻樹下的小屋', at: [32, 54] }, { q: 0, at: [50, 28] }] },
   gujingcun: { view: [40, 55], fx: 'mist petals', sound: 'stream', objs: [{ b: 0, label: '白鬍子的老爺爺', at: [36, 66] }] },
   // ───────────── 雲野 ─────────────
-  yunye: { view: [40, 50], fx: 'leaves', sound: 'chimes', objs: [{ b: 0, label: '這片草野', at: [58, 66] }, { b: 1, label: '不下雪的地方', at: [66, 34] }, { q: 0, at: [30, 52] }, { to: 'zhaozhao-jia', label: '往昭昭的家', at: [12, 44] }] },
+  yunye: { view: [40, 50], fx: 'leaves', sound: 'chimes', objs: [{ b: 0, label: '這片草野', at: [58, 77] }, { b: 1, label: '不下雪的地方', at: [66, 40] }, { q: 0, at: [21, 54] }, { to: 'zhaozhao-jia', label: '往昭昭的家', at: [33.5, 68] }] },
   'zhaozhao-jia': {
     view: [64, 52], fx: 'leaves', sound: 'chimes', sign: [60.5, 83],
     later: { level: 37, bg: 'zhaozhao-jia-bloom', fx: 'petals' }, // 墨色櫻花第三十七章才開花；兩張圖的位置一樣，狐火不用改

@@ -46,7 +46,7 @@
     const room = document.getElementById('main');
     let era = 0;
     const stops = QQ.timeline.map((x) => {
-      if (x.snow) return { id: `snow-${x.snow}`, label: SNOW_NAMES[x.snow], icon: 'snowflake', open: true, html: () => snowHtml(x), bg: 'images/v3/s-north-snow.webp', fx: 'snow', sound: 'snow' };
+      if (x.snow) return { id: `snow-${x.snow}`, label: SNOW_NAMES[x.snow], icon: 'snowflake', open: true, html: () => snowHtml(x), bg: 'images/v3/s-chuxuepo.webp', fx: 'snow', sound: 'snow' };
       const known = QQ.isRead(firstOf(x));
       const now = x.line === 'now';
       const stop = { id: `era-${era}`, label: known ? x.title : '？', icon: known ? x.icon : '', html: () => eraHtml(x), bg: known ? `images/v3/s-${now ? 'yunye' : 'songtaoshan'}.webp` : '', fx: now ? 'leaves' : known ? 'snow' : 'mist', sound: now ? 'chimes' : 'wind' };
