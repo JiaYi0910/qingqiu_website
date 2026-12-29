@@ -20,7 +20,7 @@
 
   // 這個地方所有可以看的東西；探索手帳也用這個算「看過幾個」
   QQ.sceneObjects = function (p) {
-    const sc = (QQ.scenes || {})[p.id] || {};
+    const sc = QQ.scene(p.id);
     const out = [];
     const used = { s: new Set(), b: new Set(), q: new Set() };
     const add = {
@@ -72,7 +72,7 @@
   };
   // 看過幾個、一共幾個（還沒讀到的不算在裡面，手帳才不會看起來永遠缺一塊）
   QQ.sceneCount = function (p) {
-    const inside = ((QQ.scenes || {})[p.id] || {}).objs || [];
+    const inside = QQ.scene(p.id).objs || [];
     const keys = QQ.sceneObjects(p).filter((o) => o.key && QQ.isRead(o.level)).map((o) => o.key);
     if (inside.some((o) => o.to === 'shimen')) (p.spots || []).forEach((s, i) => { if (!keys.includes(`s${i}`) && QQ.isRead(QQ.maxCh(s.ch))) keys.push(`s${i}`); });
     const seen = QQ.seenAt(p.id);
