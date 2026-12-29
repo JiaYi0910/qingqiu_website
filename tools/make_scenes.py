@@ -17,11 +17,10 @@ from to_webp import mark  # noqa: E402
 OUT = os.path.join(HERE, '..', 'images', 'v3')
 ART = r'C:\Users\User\Desktop\墨染櫻雪\AI原圖'
 MAPS = os.path.join(ART, '青丘地圖與場景')
-V2 = os.environ.get('QQ_V2', '')  # V2 素材包解開以後的 assets 資料夾；要重做五張區域風景的時候才需要
+V2 = os.environ.get('QQ_V2', '')  # V2 素材包解開以後的 assets 資料夾；要重做三張區域風景的時候才需要
 A = os.path.join(MAPS, '九景水墨幻境画卷.png')      # 青丘的九個地方
 B = os.path.join(MAPS, '九景四时幻想山河卷.png')    # 雲野、人間、遠方的九個地方
 V3 = os.path.join(MAPS, 'V3場景')
-ALLEY = os.path.join(ART, '雲野微風Discord', '灯影百鬼夜行：星燈古巷.png')
 KEY = os.path.join(ART, '橫幅與合照', '雪樱月下的狐仙灯会.png')
 ATLAS = os.path.join(V2, 'source', 'region-atlas.png')
 
@@ -38,20 +37,17 @@ SRC = {
     'yuejianyuan': cell(A, 3), 'daoxiangli': cell(A, 4), 'yunqidu': cell(A, 5),
     'nanbian-yinglin': cell(A, 6), 'gujingcun': cell(A, 7), 'leijietai': cell(A, 8),
     # 雲野、人間、遠方
-    'yunye': cell(B, 0), 'taolin': cell(B, 1), 'jinghu': cell(B, 2), 'zhuyingpo': cell(B, 3), 'sangxi': cell(B, 4),
+    'taolin': cell(B, 1), 'jinghu': cell(B, 2), 'zhuyingpo': cell(B, 3), 'sangxi': cell(B, 4),
     'xinghuacun': cell(B, 5), 'jingcheng': cell(B, 6), 'liehu-xiaowu': cell(B, 7), 'beifang-bingyuan': cell(B, 8),
     # V2 素材包的區域風景
-    'north-snow': (os.path.join(V2, 'regions', 'north-snow.webp'), None),
-    'jade-peaks': (os.path.join(V2, 'regions', 'jade-peaks.webp'), None),
     'emerald-lake': (os.path.join(V2, 'regions', 'emerald-lake.webp'), None),
     'eastern-sea': (os.path.join(V2, 'regions', 'eastern-sea.webp'), None),
     'south-sakura': (os.path.join(V2, 'regions', 'south-sakura.webp'), None),
-    # 星燈巷：昭昭的「星燈巷・每日一謎」（切掉上面的字）
-    'xingdengxiang': (ALLEY, (0, 912, 1024, 1532)),
     # 阿知 2026-12-29 補的 V3 場景（2400×1600）
     **{n: (os.path.join(V3, n + '.png'), None) for n in (
         'liuduzhen', 'guhuaizhen', 'mailangtian', 'fenglinggu', 'shanchaling', 'tingyuting', 'xiawuquan',
         'zhaoxiaan', 'yinghuoxi', 'cuihulin', 'beichendao', 'chaoyinwan', 'fubeijiao',
+        'chuxuepo', 'baiyuetai', 'xingdengxiang', 'yunye',
         'zhaozhao-jia', 'zhaozhao-jia-bloom')},  # bloom：第三十七章櫻花開了以後的家
 }
 

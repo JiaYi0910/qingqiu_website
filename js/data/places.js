@@ -29,6 +29,7 @@ QQ.places = [
   // ───────────── 青丘 ─────────────
   {
     id: 'chuxuepo',
+    art: { src: 'images/places/chuxuepo.webp' },
     name: '初雪坡',
     region: 'qingqiu',
     tagline: '老狐師父的師門。九十九階石階通到山門，山門口有一盞長年不熄的燈。',
@@ -96,6 +97,7 @@ QQ.places = [
   },
   {
     id: 'baiyuetai',
+    art: { src: 'images/places/baiyuetai.webp' },
     name: '拜月台',
     region: 'qingqiu',
     tagline: '在青丘之巔，整個青丘離月亮最近的地方。石階一共一千零八階。',
@@ -168,6 +170,7 @@ QQ.places = [
   },
   {
     id: 'xingdengxiang',
+    art: { src: 'images/places/xingdengxiang.webp' },
     name: '星燈巷',
     region: 'qingqiu',
     tagline: '青丘南邊的狐妖市街。燈會那晚，整條巷子掛滿上千盞燈。',
