@@ -41,7 +41,7 @@
     const at = p === null ? -1 : p >= QQ.ALL ? list.length - 1 : list.findIndex((ch) => ch.no === p);
     const cur = list[at];
     const next = list[at + 1];
-    const now = p === null ? '還沒選讀到哪裡' : p >= QQ.ALL ? '現在全部顯示，沒有藏任何內容' : `${QQ.chapterLabel(p)}${cur ? `〈${QQ.esc(cur.title)}〉` : ''}`;
+    const now = p === null ? '還沒選讀到哪裡' : p >= QQ.ALL ? '現在全部顯示，沒有藏任何內容' : `${QQ.chapterLabel(p)}${cur ? `<span>〈${QQ.esc(cur.title)}〉</span>` : ''}`;
     let html = `<div class="reading__now">${QQ.art('bookmark')}<p><small>目前讀到</small><strong>${now}</strong></p><button type="button" class="btn btn--ghost btn--small" data-open-progress>調整</button></div><div class="reading__go">`;
     const prev = p !== null && p < QQ.ALL ? list[at - 1] : null;
     if (prev) html += `<a class="btn btn--ghost btn--small" href="#ch-${prev.no}">上一章</a>`;

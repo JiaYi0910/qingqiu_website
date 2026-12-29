@@ -81,7 +81,7 @@ button { cursor: pointer; }
 .is-pointed { outline: 3px solid var(--gold) !important; outline-offset: 3px; border-radius: 8px; } /* 糯米介紹時指著的地方 */
 
 /* ---------- 按鈕、標籤、小卡 ---------- */
-.btn {
+.btn { white-space: nowrap; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 20px;
   border: 1px solid var(--jade); border-radius: 8px; background: var(--jade); color: var(--on-jade);
   font: 600 16px/1.4 var(--sans); text-decoration: none; text-align: center; transition: background-color .15s, border-color .15s;
@@ -337,6 +337,7 @@ main.wrap::before { /* 頁面最上面一道淡淡的山水 */
 .reading__now .art { width: 44px; height: 44px; }
 .reading__now p { margin: 0; line-height: 1.5; }
 .reading__now small { display: block; color: var(--muted); font-size: 14px; }
+.reading__now strong span { display: inline-block; }
 .reading__now strong { font: 700 18px/1.5 var(--serif); color: var(--deep); }
 .reading__go { display: flex; flex-wrap: wrap; gap: 8px; }
 .volume, .lore, .tl-era { margin-top: 56px; }
