@@ -179,6 +179,7 @@ html:not(.js) #places, html:not(.js) #outside { width: min(1000px, 100% - 40px);
 .obj { position: absolute; display: grid; justify-items: center; transform: translate(-50%, -50%); min-width: 60px; min-height: 60px; padding: 4px 6px; color: #fff; }
 .obj__fire { position: relative; display: grid; place-items: center; width: 54px; height: 54px; }
 .obj__fire::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 252, 236, .82), rgba(255, 252, 236, .28) 55%, transparent); }
+.obj.is-item .obj__fire::before { inset: -9px; background: radial-gradient(closest-side, rgba(74, 50, 30, .82), rgba(74, 50, 30, .66) 62%, transparent); }
 .obj__fire > * { position: relative; width: 48px; height: 48px; object-fit: contain; transition: transform .25s; vertical-align: 0; }
 [data-q-motion="on"] .obj__fire > * { animation: bob 3.2s ease-in-out var(--d) infinite alternate; }
 @keyframes bob { from { translate: 0 3px; } to { translate: 0 -6px; } }

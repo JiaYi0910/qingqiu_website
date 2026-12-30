@@ -16,7 +16,6 @@
   const paraPage = (t) => (typeof t === 'string' ? `<p>${esc(t)}</p>` : QQ.guard(t.level, `<p>${esc(t.text)}</p>`));
   QQ.itemsAt = (p) => (QQ.items || []).filter((it) => (it.places || []).includes(p.id) && QQ.isRead(QQ.itemFirst(it)));
   QQ.peopleAt = (p) => (p.characters || []).filter((id) => QQ.isRead(QQ.charFirst(id)));
-  QQ.itemPic = (it) => (it.image && QQ.isRead(QQ.itemLast(it)) ? `<img src="${esc(it.image.src)}" alt="" loading="lazy">` : QQ.icon(it.icon));
 
   // 這個地方所有可以看的東西；探索手帳也用這個算「看過幾個」
   QQ.sceneObjects = function (p) {

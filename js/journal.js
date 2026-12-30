@@ -27,7 +27,7 @@
       let level = 0;
       if (kind === 'place') { const p = QQ.place(id); if (p) { level = QQ.placeFirst(id); row = { name: p.name, href: go(id), note: QQ.placeView(p).tagline }; } }
       if (kind === 'char') { const c = QQ.character(id); if (c) { level = QQ.charFirst(id); row = { name: c.name, href: QQ.charHref(id), pic: QQ.avatarHtml(c) }; } }
-      if (kind === 'item') { const it = QQ.items.find((x) => x.id === id); if (it) { level = QQ.itemFirst(it); row = { name: it.name, href: `items.html#${id}`, pic: QQ.icon(it.icon, 'icon--lg') }; } }
+      if (kind === 'item') { const it = QQ.items.find((x) => x.id === id); if (it) { level = QQ.itemFirst(it); row = { name: it.name, href: `items.html#${id}`, pic: it.pic ? QQ.itemPic(it) : QQ.icon(it.icon, 'icon--lg') }; } }
       if (kind === 'quote') { const i = QQ.quotes.findIndex((q) => QQ.quoteKey(q) === key); if (i >= 0) { const q = QQ.quotes[i]; level = q.ch; row = { name: `「${q.text}」`, href: `quotes.html#q-${i}`, note: `${q.as || QQ.character(q.who).name}・${QQ.chapterLabel(q.ch)}` }; } }
       if (!row) return;
       if (!QQ.isRead(level)) { later += 1; return; }

@@ -67,7 +67,7 @@
     const items = (QQ.items || []).filter((it) => (it.places || []).includes(p.id) && QQ.isRead(QQ.itemFirst(it)));
     if (items.length) {
       rel += sec('things', '在這裡的東西', `<ul class="mini-list">${items.map((it) =>
-        `<li><a href="items.html#${it.id}">${it.image && QQ.isRead(QQ.itemLast(it)) ? `<img src="${QQ.esc(it.image.src)}" alt="" loading="lazy">` : QQ.icon(it.icon)}<span>${QQ.esc(it.name)}</span></a></li>`).join('')}</ul>`);
+        `<li><a href="items.html#${it.id}">${QQ.itemPic(it)}<span>${QQ.esc(it.name)}</span></a></li>`).join('')}</ul>`);
     }
     if ((p.near || []).length) rel += sec('near', '附近', `<div class="chips">${p.near.map(QQ.placeChip).join('')}</div>`);
 

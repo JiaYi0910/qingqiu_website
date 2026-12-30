@@ -4,6 +4,11 @@
   const QQ = window.QQ;
   const { esc } = QQ;
 
+  // 物件圖：讀到它第一次出現就看得到，放在鎖起來的故事外面
+  function artHtml(it) {
+    const art = QQ.itemArt(it);
+    return art ? `<div class="item-pic item-pic--art"><img src="${art.src}" data-full="${art.src}" data-caption="" alt="${esc(art.alt)}"></div>` : '';
+  }
   function imgHtml(it) {
     if (!it.image) return '';
     return `<div class="item-pic"><img src="${esc(it.image.src)}" data-full="${esc(it.image.full || it.image.src)}" data-caption="" alt="${esc(it.image.caption)}"></div>`;
@@ -32,10 +37,10 @@
   function detail(it) {
     const first = QQ.itemFirst(it);
     const last = QQ.itemLast(it);
-    if (!QQ.isRead(first)) return { title: '蓋著布的一格', html: QQ.guard(first, `<h3>${esc(it.name)}</h3>${storyHtml(it)}`, 'block', `一樣${QQ.chapterLabel(first)}才出現的東西`) };
+    if (!QQ.isRead(first)) return { title: '蓋著布的一格', html: QQ.guard(first, `<h3>${esc(it.name)}</h3>${artHtml(it)}${storyHtml(it)}`, 'block', `一樣${QQ.chapterLabel(first)}才出現的東西`) };
     const fav = `<p>${QQ.favBtn(`item:${it.id}`, it.name)}</p>`;
-    if (QQ.isRead(last)) return { title: it.name, html: storyHtml(it) + fav };
-    return { title: it.name, html: QQ.guard(last, `<div>${storyHtml(it)}</div>`, 'block', `這樣東西的故事寫到${QQ.chapterLabel(last)}`) + fav };
+    if (QQ.isRead(last)) return { title: it.name, html: artHtml(it) + storyHtml(it) + fav };
+    return { title: it.name, html: artHtml(it) + QQ.guard(last, `<div>${storyHtml(it)}</div>`, 'block', `這樣東西的故事寫到${QQ.chapterLabel(last)}`) + fav };
   }
 
   // 還沒讀到的東西：網址只寫 #x＋第幾格，不露出它的代號
@@ -44,8 +49,7 @@
   function cellHtml(it) {
     const first = QQ.itemFirst(it);
     if (!QQ.isRead(first)) return `<li class="cell"><a href="#${hashOf(it)}">${QQ.art('spoiler-lock')}<strong>還沒讀到</strong><small>${QQ.chapterLabel(first)}</small></a></li>`;
-    const pic = it.image && QQ.isRead(QQ.itemLast(it)) ? `<img class="cell__pic" src="${esc(it.image.src)}" alt="">` : QQ.icon(it.icon);
-    return `<li class="cell"><a href="#${it.id}">${pic}<strong>${esc(it.name)}</strong></a></li>`;
+    return `<li class="cell"><a href="#${it.id}">${QQ.itemPic(it, 'cell__pic')}<strong>${esc(it.name)}</strong></a></li>`;
   }
 
   document.addEventListener('DOMContentLoaded', () => {

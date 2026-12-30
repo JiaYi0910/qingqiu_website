@@ -227,6 +227,18 @@
   // 信物：第一次出現、最後提到的章節
   QQ.itemFirst = (it) => minOf(it.ch);
   QQ.itemLast = (it) => maxOf(it.ch);
+  // 信物的物件圖：跟名字一樣，第一次出現就看得到；後來樣子變了的（pic.later），讀到那一章才換
+  QQ.itemArt = function (it) {
+    if (!it.pic) return null;
+    const v = it.pic.later && QQ.isRead(it.pic.later.level) ? it.pic.later : it.pic;
+    return { src: `images/items/${v.id}.webp`, small: `images/items/s-${v.id}.webp`, alt: v.alt };
+  };
+  // 小圖：有物件圖就用物件圖；沒有的用插畫（讀完它的故事才看得到），再沒有就用小圖示
+  QQ.itemPic = function (it, cls) {
+    const art = QQ.itemArt(it);
+    if (art) return `<img class="item-art" src="${art.small}" alt="" loading="lazy">`;
+    return it.image && QQ.isRead(QQ.itemLast(it)) ? `<img${cls ? ` class="${cls}"` : ''} src="${QQ.esc(it.image.src)}" alt="" loading="lazy">` : QQ.icon(it.icon);
+  };
 
   // 圖片的劇透章節：spoiler（圖裡畫到的劇情）優先，再來是 ch
   QQ.imageLevel = (im) => (im.spoiler != null ? im.spoiler : (im.ch != null ? im.ch : 0));

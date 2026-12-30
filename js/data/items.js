@@ -1,6 +1,7 @@
 // 重要的東西（信物）
 // 每一樣：id、name、from（誰給的／怎麼來的）、to（給了誰）、text 故事、now 現在在哪裡、
 //         ch 出現的章節、places 地點代號、people 角色代號、image 插畫（可省略）、quote 原文短句
+//         pic 物件圖 { id: images/items/ 裡的檔名, alt: 圖裡有什麼, later: { level: 第幾章, id, alt }（後來樣子變了，讀到才換） }，沒有就用 icon
 //         more 後來的章節又寫到它：[{ level: 第幾章, text: 這一段, now: 那之後在哪裡（可省略） }]，每一段各自照章節上鎖
 
 window.QQ = window.QQ || {};
@@ -9,6 +10,7 @@ QQ.items = [
   {
     id: 'lamp',
     icon: 'lantern',
+    pic: { id: 'lamp', alt: '亮著的圓燈籠，紙面上沒有花紋' },
     name: '山門的燈',
     from: '墨凌在星燈巷燈會買給昭昭的',
     to: '昭昭掛在山門屋簷下',
@@ -55,6 +57,7 @@ QQ.items = [
   {
     id: 'peach-wine',
     icon: 'gourd',
+    pic: { id: 'peach-wine', alt: '封好的酒罈，紅紙上寫著「待好日」' },
     name: '「待好日」桃花釀',
     from: '老狐師父釀的',
     to: '等好日子才開',
@@ -71,6 +74,7 @@ QQ.items = [
   {
     id: 'bow',
     icon: 'red_thread',
+    pic: { id: 'bow', alt: '用白布打的蝴蝶結，歪歪扭扭的', later: { level: 37, id: 'bow-red', alt: '用紅布打的蝴蝶結，一邊大、一邊小' } },
     name: '醜醜的蝴蝶結',
     from: '昭昭替墨凌包紮時打的',
     to: '綁在墨凌的手腕上',
@@ -88,6 +92,7 @@ QQ.items = [
   {
     id: 'amulet',
     icon: 'foxfire_charm',
+    pic: { id: 'amulet', alt: '朱砂畫的平安符，角落有一隻九條尾巴的小狐狸', later: { level: 19, id: 'amulet-half', alt: '只剩下一半的平安符，角落的小狐狸還在' } },
     name: '九尾小狐狸平安符',
     from: '墨凌自己畫的',
     to: '昭昭下山那天，在雲棲渡的大霧裡給她',
@@ -101,6 +106,7 @@ QQ.items = [
   {
     id: 'umbrella-old',
     icon: 'zhaozhao_umbrella',
+    pic: { id: 'umbrella-old', alt: '褪色的紙傘，上面的櫻花歪歪扭扭的' },
     name: '舊的櫻花紙傘',
     from: '書生自己畫的',
     to: '雨天在書肆屋簷下讓給昭昭',
@@ -113,6 +119,7 @@ QQ.items = [
   {
     id: 'umbrella-last',
     icon: 'snow',
+    pic: { id: 'umbrella-last', alt: '乾乾淨淨的紙傘，畫滿了櫻花' },
     name: '最後一把櫻花傘',
     from: '書生在桑溪的最後一年畫的',
     to: '交代石頭：如果有一個怎麼都不會老的姑娘來，就給她',
@@ -142,6 +149,7 @@ QQ.items = [
   {
     id: 'letter',
     icon: 'letter',
+    pic: { id: 'letter', alt: '墨色的信封，封口貼著一道小小的符' },
     name: '墨色的信',
     from: '墨凌寫的，用自己畫的符封住',
     to: '第一場雪那天，留給昭昭',
@@ -158,6 +166,7 @@ QQ.items = [
   {
     id: 'bracelet',
     icon: 'heart',
+    pic: { id: 'bracelet', alt: '舊銀鐲子，上面有一道小裂痕' },
     name: '舊銀鐲子',
     from: '書生的奶奶傳下來的，書生的娘給的',
     to: '昭昭',
@@ -184,6 +193,7 @@ QQ.items = [
   {
     id: 'enemy-list',
     icon: 'grudge_page',
+    pic: { id: 'enemy-list', alt: '破舊的小本子，旁邊夾著一截炭筆' },
     name: '仇人名單',
     from: '糯米自己寫的帳本',
     to: '誰都不給看',
@@ -200,6 +210,7 @@ QQ.items = [
   {
     id: 'peach-necklace',
     icon: 'peach_pit',
+    pic: { id: 'peach-necklace', alt: '紅繩穿著一顆桃核' },
     name: '桃核項鍊',
     from: '糯米用墨凌每天放在門口的桃子做的',
     to: '墨凌',
@@ -232,6 +243,7 @@ QQ.items = [
   {
     id: 'note',
     icon: 'drawing',
+    pic: { id: 'note', alt: '攤開的紙條，寫著「不走。墨凌」，右下角畫著三隻小狐狸' },
     name: '「不走」的紙條',
     from: '墨凌寫的',
     to: '糯米',

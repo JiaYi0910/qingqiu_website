@@ -69,7 +69,7 @@ QQ.scenes = {
   jingcheng: { view: [47.5, 45], fx: 'embers', sound: 'lanterns', sign: [57, 73], objs: [{ b: 0, label: '寄回杏花村的信', at: [38.5, 58] }, { q: 0, at: [70, 18] }] },
   'liehu-xiaowu': { view: [39, 45], fx: 'petals motes', sound: 'stream', sign: [35, 77], objs: [{ b: 0, label: '補過的茅草屋頂', at: [29.5, 35] }, { b: 1, label: '溪水中間的大石頭', at: [76, 74] }, { b: 2, label: '山路的岔口', at: [63, 57] }, { q: 0, at: [49.5, 26] }] },
   // ───────────── 遠方 ─────────────
-  'beifang-bingyuan': { view: [66, 50], fx: 'blizzard', sound: 'blizzard', sign: [62, 81], objs: [{ s: 0, at: [72, 51] }, { s: 1, at: [80, 24] }, { b: 0, label: '一張床、一張桌子、一盞燈', at: [70.5, 66] }, { b: 1, label: '往北走的路上', at: [40, 70] }, { b: 2, label: '往北望', at: [19, 35] }, { q: 0, at: [33, 54] }] },
+  'beifang-bingyuan': { view: [66, 50], fx: 'blizzard', sound: 'blizzard', sign: [62, 81], objs: [{ s: 0, at: [72, 51] }, { s: 1, at: [80, 24] }, { b: 0, label: '一張床、一張桌子、一盞燈', at: [70.5, 66] }, { b: 1, label: '往北走的路上', at: [40, 70] }, { b: 2, label: '往北望', at: [19, 35] }, { q: 0, at: [33, 54] }], items: { letter: [58, 47] } },
   // ───────────── 只在地圖上的地名（小說裡沒有寫到） ─────────────
   shanchaling: { view: [62, 50], fx: 'red', sound: 'breeze', sign: [56, 79] },
   xiawuquan: { view: [58, 50], fx: 'mist', sound: 'fall', sign: [55, 78] },
