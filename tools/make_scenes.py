@@ -2,7 +2,7 @@
 #
 # 用法（在網站資料夾裡）：py tools/make_scenes.py [代號 …]      不寫代號就全部重做
 # 原圖在桌面的「墨染櫻雪\AI原圖」（只讀，不會改到）。寬 1600 以上的大圖縮成 1800，順便做一張卷宗用的插畫；
-# 還沒有大圖的（九宮格的一格只有 500 像素左右）放大到 1500、稍微銳利化。有新的大圖時，把 SRC 那一行換成新圖的路徑，再執行一次就好。
+# 比較小的圖放大到 1500、稍微銳利化。新的大圖放進 V3場景 資料夾，把代號加到 SRC，再執行一次就好。
 import glob
 import os
 import sys
@@ -17,33 +17,19 @@ from to_webp import mark  # noqa: E402
 OUT = os.path.join(HERE, '..', 'images', 'v3')
 ART = r'C:\Users\User\Desktop\墨染櫻雪\AI原圖'
 MAPS = os.path.join(ART, '青丘地圖與場景')
-V2 = os.environ.get('QQ_V2', '')  # V2 素材包解開以後的 assets 資料夾；要重做三張區域風景的時候才需要
-B = os.path.join(MAPS, '九景四时幻想山河卷.png')    # 雲野、人間、遠方的九個地方
 V3 = os.path.join(MAPS, 'V3場景')
 KEY = os.path.join(ART, '橫幅與合照', '雪樱月下的狐仙灯会.png')
-ATLAS = os.path.join(V2, 'source', 'region-atlas.png')
-
-
-def cell(path, i, rows=((11, 334), (349, 669), (687, 1011))):
-    cols = ((12, 503), (520, 1016), (1033, 1523))
-    r, c = divmod(i, 3)
-    return path, (cols[c][0], rows[r][0], cols[c][1], rows[r][1])
 
 
 SRC = {
-    # 雲野、人間、遠方（原本就有的風景）
-    'taolin': cell(B, 1), 'jinghu': cell(B, 2), 'zhuyingpo': cell(B, 3), 'sangxi': cell(B, 4),
-    'jingcheng': cell(B, 6), 'liehu-xiaowu': cell(B, 7),
-    # V2 素材包的區域風景
-    'emerald-lake': (os.path.join(V2, 'regions', 'emerald-lake.webp'), None),
-    'eastern-sea': (os.path.join(V2, 'regions', 'eastern-sea.webp'), None),
-    'south-sakura': (os.path.join(V2, 'regions', 'south-sakura.webp'), None),
-    # 阿知 2026-12-29 補的 V3 場景（2400×1600）
+    # 阿知 2026-12-29～30 補的 V3 場景（2400×1600）
     **{n: (os.path.join(V3, n + '.png'), None) for n in (
         'liuduzhen', 'guhuaizhen', 'mailangtian', 'fenglinggu', 'shanchaling', 'tingyuting', 'xiawuquan',
         'zhaoxiaan', 'yinghuoxi', 'cuihulin', 'beichendao', 'chaoyinwan', 'fubeijiao',
         'chuxuepo', 'baiyuetai', 'xingdengxiang', 'yunye', 'yunye-bloom',
         'yunqidu', 'leijietai', 'xinghuacun', 'daoxiangli', 'beifang-bingyuan',
+        'taolin', 'jinghu', 'zhuyingpo', 'jingcheng', 'liehu-xiaowu', 'cuihu', 'donghai',
+        'sangxi', 'sangxi-snow',  # snow：第二十五章，下雪、樹底下有兩座墳
         'songtaoshan', 'qingqiu-zhidian', 'shiqingxia', 'yuejianyuan', 'gujingcun',
         'nanbian-yinglin', 'nanbian-yinglin-hut',  # hut：第二十章搭了小屋以後的樣子
         'zhaozhao-jia', 'zhaozhao-jia-bloom')},  # bloom：第三十七章櫻花開了以後的樣子

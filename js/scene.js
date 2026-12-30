@@ -244,7 +244,8 @@
     // 只在地圖上的地名沒有寫附近：找地圖上最近的三個地方
     if (!ids.length && me) {
       ids = (me.map === 'main' ? QQ.map : QQ.subMaps.renjian).hotspots.filter((h) => h.place && h.place !== p.id && QQ.place(h.place))
-        .sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).slice(0, 3).map((h) => h.place);
+        .sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y)).map((h) => h.place);
+      ids = [...new Set(ids)].slice(0, 3); // 地圖上有兩個牌子的地方（獵戶小屋）只算一次
     }
     const out = ids.map((id) => { const h = spotOn(id); return { id, label: QQ.place(id).name, left: me && h.map === me.map ? h.x < me.x : h.map === 'renjian', art: 'foxfire-pink' }; });
     if (p.id === 'chuxuepo') out.push({ id: 'shimen', label: '師門圖', left: false, art: 'map-scroll' });

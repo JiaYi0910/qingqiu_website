@@ -50,7 +50,7 @@
     });
     QQ.itemsAt(p).slice(0, Math.max(0, 11 - out.length)).forEach((it) => {
       out.push({
-        key: `i-${it.id}`, at: null, name: it.name, label: it.name, level: 0, cls: 'is-item', icon: QQ.itemPic(it),
+        key: `i-${it.id}`, at: (sc.items || {})[it.id] || null, name: it.name, label: it.name, level: 0, cls: 'is-item', icon: QQ.itemPic(it),
         pages: () => [`${QQ.guard(QQ.itemLast(it), `<p>${esc(it.text)}</p>`)}<p><a href="items.html#${it.id}">去多寶格裡看${esc(it.name)}</a></p>`],
       });
     });
