@@ -112,6 +112,7 @@ body[data-page="journal"] { --scene: url(../images/v3/s-zhaozhao-jia.webp); }
 .cell a:focus-visible { outline-color: #ffe6a8; }
 .cell strong { font-size: 20px; line-height: 1.4; text-align: center; } .cell small { color: #e4cfa8; font-size: 15px; }
 .item-pic { float: right; width: min(300px, 44%); margin: 4px 0 16px 26px; }
+.item-pic--art { width: min(250px, 38%); } .item-pic--art img { width: auto; max-height: 290px; margin: 0 auto; }
 
 /* ==================== 小百科：一卷一卷的竹簡 ==================== */
 .bamboo { position: absolute; left: 0; right: 0; top: 104px; bottom: 60px; display: flex; flex-direction: row-reverse; justify-content: center; align-items: center; gap: clamp(8px, 1.6vw, 26px); padding: 0 90px; }
@@ -170,7 +171,7 @@ body[data-page="journal"] { --scene: url(../images/v3/s-zhaozhao-jia.webp); }
 .book__sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 14px; text-align: center; } .book__sum strong { display: block; font-size: 34px; line-height: 1.3; color: var(--jade); } .book__sum span { font-size: 16px; color: var(--muted); }
 .stamps { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 8px; } .stamp { display: grid; justify-items: center; color: var(--ink); text-decoration: none; text-align: center; font-size: 17px; line-height: 1.4; }
 .stamp i { width: 74px; height: 74px; border-radius: 50%; background: var(--mist) center / cover no-repeat; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-2); margin-bottom: 6px; display: grid; place-items: center; } .stamp:not(.is-seen) i { border: 2px dashed var(--line-2); box-shadow: none; background: none; } .stamp small { color: var(--muted); font-size: 14px; } .stamp:not(.is-seen) { color: var(--muted); } .stamp:hover { color: var(--jade); }
-.fav-list li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 4px 0; } .fav-list li > a { flex: 1; color: var(--ink); text-decoration: none; line-height: 1.6; padding: 8px 0; } .fav-list small { color: var(--muted); display: block; }
+.fav-list .item-art { width: 44px; height: 44px; object-fit: contain; } .fav-list li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 4px 0; } .fav-list li > a { flex: 1; color: var(--ink); text-decoration: none; line-height: 1.6; padding: 8px 0; } .fav-list small { color: var(--muted); display: block; }
 .read-dots { display: flex; flex-wrap: wrap; gap: 4px; } .read-dots a { display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 4px; font-size: 16px; color: var(--muted); text-decoration: none; border: 1px dashed var(--line-2); } .read-dots a.is-read { background: var(--mist); color: var(--deep); border-style: solid; } .read-dots a.is-here { background: var(--jade); color: var(--on-jade); }
 
 @media (max-width: 1199px) { .reading { max-width: calc(100% - 520px); } .reading__more { display: none; } }

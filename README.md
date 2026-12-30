@@ -46,9 +46,10 @@ qingqiu_website/
 │  └─ 其他             一頁一個（place、characters、chapters、timeline、items、lore、quotes、music、au、merch、journal）
 ├─ images/             從「墨染櫻雪\插畫」複製出來的縮小版，轉成 WebP（原檔沒動）
 │  ├─ v3/              場景背景 s-*、手帳的圓印 t-*、夜色主畫面、卷軸和紙籤的框（用 tools/make_scenes.py 做）
+│  ├─ items/           信物的物件圖，s-* 是小圖（用 tools/make_items.py 做）
 │  ├─ v2/              2026-12 V2 改版的素材（阿知做的：主視覺 hero、頁尾 foot、介面圖示 i-*、六張風景 r-*；night 是夜色版）
 │  └─ icons/           小圖示：從「糯米\表情符號」複製的會動 GIF，轉成會動的 WebP（原檔沒動）
-└─ tools/             to_webp.py 把新圖轉成 WebP；make_scenes.py 做場景背景；make_sitemap.mjs 更新 sitemap
+└─ tools/             to_webp.py 把新圖轉成 WebP；make_scenes.py 做場景背景；make_items.py 做信物的圖；make_sitemap.mjs 更新 sitemap
 ```
 
 ## 常做的事
@@ -66,6 +67,8 @@ qingqiu_website/
 **地點代號**：在 `js/data/places.js` 裡每個地點的 `id`，例如初雪坡是 `chuxuepo`。
 
 **換場景的背景**：把新圖的路徑寫進 `tools/make_scenes.py` 的 `SRC`，執行 `py tools/make_scenes.py 地點代號`；狐火的位置在 `js/data/scenes.js`。還缺哪些圖，看 `docs/V3缺少素材清單.md`。
+
+**換信物的圖**：把透明 PNG 放進原圖資料夾，加到 `tools/make_items.py` 的 `MAKE`，執行 `py tools/make_items.py 代號`，再到 `js/data/items.js` 寫 `pic`。後來樣子變了的寫在 `later`，讀到那一章才會換。
 
 **防劇透**：讀者第一次來，糯米會請他選讀到第幾章，右上角的書籤可以改。比那一章後面的內容會變成「只看這段」；點了只會打開那一段，不會改到讀到哪裡。
 資料裡的 `ch`（章節）或 `level`（讀到第幾章才知道）決定一段內容什麼時候出現：
@@ -122,7 +125,7 @@ GitHub 的排程留著當備援：電腦那天沒開，晚上還是會補上。
 - **開場**只有第一次來才播，網址加 `?intro` 可以重看。`<html>` 上面會掛 `intro` 這個 class，所以 css 要寫 `body .intro`，只寫 `.intro` 會把整頁藏起來。
 - **糯米**在左下角，羅盤裡的「糯米提示」可以關。她只講畫面怎麼用、不講劇情：每一頁的提示在 `js/guide.js` 的 `LINES`，第一次來的介紹在 `STEPS`。
 - 每一頁要有：`<head>` 裡的 `css/style.css`、`js/boot.js`，接著是 `defer` 的資料檔、`common.js`、`ambience.js`、`player.js`、`guide.js`、那一頁自己的程式（順序不能換）；`body` 要有 `data-page`。
-- 改了 css 或 js 要讓大家馬上看到新的，就把每一頁的 `?v=9` 一起加一號（每一頁都要同一個數字）。
+- 改了 css 或 js 要讓大家馬上看到新的，就把每一頁的 `?v=10` 一起加一號（每一頁都要同一個數字）。
 - **不要讓它變卡**：會動的東西只動 `transform` 和 `opacity`，不要用 `filter: blur`、`drop-shadow`、`backdrop-filter`、`mix-blend-mode`；看不到的時候要停下來。羅盤裡可以關掉動畫，系統設定「減少動態」的人預設就是關的。
 
 **讓 Google 找得到**：
