@@ -175,7 +175,22 @@ html:not(.js) #places, html:not(.js) #outside { width: min(1000px, 100% - 40px);
 /* 上下壓一點暗，玉佩和字才看得清楚 */
 .scene__view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(20, 30, 34, .3), transparent 130px), linear-gradient(0deg, rgba(20, 30, 34, .42), transparent 170px); }
 .is-veiled .scene__world .fx { opacity: 1; }
-.scene__objs { position: absolute; inset: 0; z-index: 1; }
+.scene__objs { position: absolute; inset: 0; z-index: 1; pointer-events: none; } .obj { pointer-events: auto; }
+/* 站在場景裡的人：站在霧的前面，只有腳邊淡淡的；晚上自己調暗，跟風景一樣 */
+.scene__cast { position: absolute; inset: 0; pointer-events: none; } .person { pointer-events: auto; }
+.person.is-misty img { -webkit-mask: linear-gradient(#000 80%, rgba(0, 0, 0, .66)); mask: linear-gradient(#000 80%, rgba(0, 0, 0, .66)); }
+.scene__cast.is-dusk .person img { filter: brightness(.86) saturate(.92); } [data-q-theme="night"] .scene__cast .person img { filter: brightness(.66) saturate(.88); }
+.person { position: absolute; transform: translate(-50%, -100%); padding: 0; background: none; border: 0; }
+.person img { display: block; width: 100%; height: 100%; max-width: none; }
+.person::before { content: ""; position: absolute; left: calc(var(--fx) - var(--fw) * .62); bottom: -2.4%; width: calc(var(--fw) * 1.24); height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 34, 44, .46), rgba(30, 34, 44, .22) 55%, transparent); }
+.person.is-afloat::before { display: none; }
+.person img { position: relative; }
+.person__name { position: absolute; left: 50%; bottom: -8px; transform: translate(-50%, 100%); padding: 1px 12px 2px; color: #fff; background: rgba(110, 48, 62, .82); font-size: 17px; line-height: 1.5; letter-spacing: .06em; white-space: nowrap; }
+.person:hover .person__name, .person.is-on .person__name { background: #fbf6e9; color: #6d2f3e; }
+.person:focus-visible { outline-color: #ffe6a8; }
+[data-q-motion="on"] .person img { animation: who .7s cubic-bezier(.2, .7, .3, 1); }
+[data-q-motion="on"] .person.is-afloat img { animation: afloat 5s ease-in-out infinite alternate; }
+@keyframes afloat { to { transform: translateY(-1.6%); } }
 .obj { position: absolute; display: grid; justify-items: center; transform: translate(-50%, -50%); min-width: 60px; min-height: 60px; padding: 4px 6px; color: #fff; }
 .obj__fire { position: relative; display: grid; place-items: center; width: 54px; height: 54px; }
 .obj__fire::before { content: ""; position: absolute; inset: -12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 252, 236, .82), rgba(255, 252, 236, .28) 55%, transparent); }
@@ -269,7 +284,7 @@ html:not(.js) #places, html:not(.js) #outside { width: min(1000px, 100% - 40px);
   .scene__bar { right: 10px; left: 10px; bottom: 24px; justify-content: space-between; gap: 4px; --orb: 44px; }
   .scene__bar .orb__tag { padding: 0 5px; }
   .scene__count { position: absolute; right: 0; bottom: calc(100% + 12px); margin: 0; }
-  .obj__fire { width: 48px; height: 48px; } .obj__fire > * { width: 42px; height: 42px; } .obj__name { font-size: 16px; padding: 1px 9px 2px; } .obj.is-sign .obj__name { font-size: 20px; padding: 4px 20px 5px; }
+  .obj__fire { width: 48px; height: 48px; } .obj__fire > * { width: 42px; height: 42px; } .obj__name, .person__name { font-size: 16px; padding: 1px 9px 2px; } .obj.is-sign .obj__name { font-size: 20px; padding: 4px 20px 5px; }
   .talk { bottom: 6px; width: calc(100% - 12px); padding: 32px 22px 10px; border-image-width: 24px; }
   .talk__name { left: 20px; font-size: 20px; padding-inline: 20px; } .talk__text { max-height: 36vh; font-size: 19px; line-height: 1.85; }
   .talk__bar .slip { padding-inline: 14px; }

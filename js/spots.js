@@ -16,6 +16,11 @@
   const paraPage = (t) => (typeof t === 'string' ? `<p>${esc(t)}</p>` : QQ.guard(t.level, `<p>${esc(t.text)}</p>`));
   QQ.itemsAt = (p) => (QQ.items || []).filter((it) => (it.places || []).includes(p.id) && QQ.isRead(QQ.itemFirst(it)));
   QQ.peopleAt = (p) => (p.characters || []).filter((id) => QQ.isRead(QQ.charFirst(id)));
+  // 站在場景裡的人：讀到那一章才有（還沒讀到的，連圖都不會載）；糯米化形以前就是左下角那隻小狐狸
+  QQ.standingAt = (p) => (QQ.scene(p.id).people || []).filter((s) => {
+    const c = QQ.character(s.c);
+    return c && QQ.standing[s.c] && [s.level, QQ.charFirst(s.c), c.portraitBefore ? c.portraitBefore.level : 0].every((n) => QQ.isRead(n || 0));
+  });
 
   // 這個地方所有可以看的東西；探索手帳也用這個算「看過幾個」
   QQ.sceneObjects = function (p) {

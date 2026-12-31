@@ -77,7 +77,7 @@
   // ==================== 畫面 ====================
   root.innerHTML = `
     <div class="scene__view" tabindex="0" role="group">
-      <div class="scene__world"><img class="scene__bg" alt="" draggable="false"><div class="scene__shade"></div><div class="fx" aria-hidden="true"></div><div class="scene__objs"></div></div>
+      <div class="scene__world"><img class="scene__bg" alt="" draggable="false"><div class="scene__shade"></div><div class="fx" aria-hidden="true"></div><div class="scene__cast"></div><div class="scene__objs"></div></div>
     </div>
     <div class="scene__hello" aria-hidden="true"><strong></strong><span></span></div>
     <nav class="scene__ways" aria-label="從這裡可以走到"></nav>
@@ -87,6 +87,7 @@
   const world = $('.scene__world');
   const bg = $('.scene__bg');
   const objsEl = $('.scene__objs');
+  const castEl = $('.scene__cast');
   const bar = $('.scene__bar');
   const ways = $('.scene__ways');
   const lock = $('.scene__lock');
@@ -168,6 +169,30 @@
   objsEl.addEventListener('focusin', (e) => {
     const b = e.target.closest('.obj');
     if (b && b.matches(':focus-visible')) turnTo(O[Number(b.dataset.i)].at);
+  });
+
+  // ---------- 站在這裡的人：點了只會看到人物誌裡原本就有的介紹，不編他們說什麼 ----------
+  function stand(list) {
+    const sc = P ? QQ.scene(P.id) : {};
+    const mist = /mist/.test(sc.fx || '');
+    castEl.classList.toggle('is-dusk', sc.sound === 'night' || sc.sound === 'thunder'); // 圖本身就是晚上的地方，人也暗一點
+    castEl.innerHTML = list.map((s) => {
+      const c = QQ.character(s.c);
+      const st = QQ.standing[s.c];
+      return `<button type="button" class="person${st.foot ? (mist && s.at[1] > 65 ? ' is-misty' : '') : ' is-afloat'}" data-c="${s.c}" style="left:${s.at[0]}%;top:${s.at[1]}%;height:${s.h}%;aspect-ratio:${st.size.join('/')}${st.foot ? `;--fx:${st.foot[0]}%;--fw:${st.foot[1]}%` : ''}"><img src="images/people/${s.c}.webp" width="${st.size[0]}" height="${st.size[1]}" alt="" decoding="async" draggable="false"><span class="person__name">${esc(c.name)}</span></button>`;
+    }).join('');
+  }
+  castEl.addEventListener('focusin', (e) => {
+    const b = e.target.closest('.person');
+    if (b && b.matches(':focus-visible')) turnTo([parseFloat(b.style.left), parseFloat(b.style.top) - parseFloat(b.style.height) / 2]);
+  });
+  castEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.person');
+    if (!b) return;
+    const c = QQ.character(b.dataset.c);
+    root.querySelectorAll('.is-on').forEach((x) => x.classList.remove('is-on'));
+    b.classList.add('is-on');
+    QQ.dialog({ name: esc(c.name), pages: [`${QQ.guard(c.level || 0, `<p>${esc(c.tagline)}</p>`)}<p><a href="${QQ.charHref(c.id)}">去人物誌看${esc(c.name)}</a></p>`], from: b, onclose: () => b.classList.remove('is-on') });
   });
 
   objsEl.addEventListener('click', (e) => {
@@ -314,6 +339,7 @@
     if (!open) bar.innerHTML = '';
     if (open) {
       O = QQ.sceneObjects(p);
+      stand(veiled ? [] : QQ.standingAt(p));
       const seen = QQ.seenAt(p.id);
       objsEl.innerHTML = O.map((o, i) => {
         const known = QQ.isRead(o.level);
@@ -325,6 +351,7 @@
     } else {
       O = [];
       objsEl.innerHTML = '';
+      stand([]);
       const first = QQ.placeFirst(p.id);
       lock.innerHTML = `${QQ.art('spoiler-lock')}<h2>${esc(p.name)}</h2><p>這個地方在${QQ.chapterLabel(first)}才出現，先不劇透。</p>
         <p class="scene__acts"><button type="button" class="slip" data-anyway>還是要看</button><button type="button" class="slip" data-open-progress>調整讀到哪裡</button></p>`;
