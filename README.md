@@ -50,7 +50,7 @@ qingqiu_website/
 │  ├─ items/           信物的物件圖，s-* 是小圖（用 tools/make_items.py 做）
 │  ├─ v2/              2026-12 V2 改版的素材（阿知做的：主視覺 hero、頁尾 foot、介面圖示 i-*、六張風景 r-*；night 是夜色版）
 │  └─ icons/           小圖示：從「糯米\表情符號」複製的會動 GIF，轉成會動的 WebP（原檔沒動）
-└─ tools/             to_webp.py 把新圖轉成 WebP；make_scenes.py 做場景背景；make_items.py 做信物的圖；make_people.py 做站在場景裡的人物；make_sitemap.mjs 更新 sitemap
+└─ tools/             to_webp.py 把新圖轉成 WebP；make_scenes.py 做場景背景；make_items.py 做信物的圖；make_people.py 做站在場景裡的人物；make_portraits.py 做人物誌的半身圖；make_sitemap.mjs 更新 sitemap
 ```
 
 ## 常做的事
