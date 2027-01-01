@@ -69,7 +69,7 @@ qingqiu_website/
 
 **換場景的背景**：把新圖的路徑寫進 `tools/make_scenes.py` 的 `SRC`，執行 `py tools/make_scenes.py 地點代號`；狐火的位置在 `js/data/scenes.js`。還缺哪些圖，看 `docs/V3缺少素材清單.md`。
 
-**讓人物站進場景**：在 `js/data/scenes.js` 的地點加 `people`，寫人物代號、腳站在哪裡、多高、讀到第幾章才看得到。只放原文裡那一章真的在那裡的人；昭昭在人間藏著耳朵和尾巴，所以人間不放昭昭。
+**讓人物站進場景**：在 `js/data/scenes.js` 的地點加 `people`，寫人物代號、腳站在哪裡、多高、讀到第幾章才看得到。只放原文裡那一章真的在那裡的人；昭昭在人間藏著耳朵和尾巴，所以人間不放昭昭。後來不在那裡了，加 `until`（讀到第幾章以後就不見）；同一個人有兩張圖，用 `img` 寫檔名。
 
 **換信物的圖**：把透明 PNG 放進原圖資料夾，加到 `tools/make_items.py` 的 `MAKE`，執行 `py tools/make_items.py 代號`，再到 `js/data/items.js` 寫 `pic`。後來樣子變了的寫在 `later`，讀到那一章才會換。
 
@@ -128,7 +128,7 @@ GitHub 的排程留著當備援：電腦那天沒開，晚上還是會補上。
 - **開場**只有第一次來才播，網址加 `?intro` 可以重看。`<html>` 上面會掛 `intro` 這個 class，所以 css 要寫 `body .intro`，只寫 `.intro` 會把整頁藏起來。
 - **糯米**在左下角，羅盤裡的「糯米提示」可以關。她只講畫面怎麼用、不講劇情：每一頁的提示在 `js/guide.js` 的 `LINES`，第一次來的介紹在 `STEPS`。
 - 每一頁要有：`<head>` 裡的 `css/style.css`、`js/boot.js`，接著是 `defer` 的資料檔、`common.js`、`ambience.js`、`player.js`、`guide.js`、那一頁自己的程式（順序不能換）；`body` 要有 `data-page`。
-- 改了 css 或 js 要讓大家馬上看到新的，就把每一頁的 `?v=11` 一起加一號（每一頁都要同一個數字）。
+- 改了 css 或 js 要讓大家馬上看到新的，就把每一頁的 `?v=12` 一起加一號（每一頁都要同一個數字）。
 - **不要讓它變卡**：會動的東西只動 `transform` 和 `opacity`，不要用 `filter: blur`、`drop-shadow`、`backdrop-filter`、`mix-blend-mode`；看不到的時候要停下來。羅盤裡可以關掉動畫，系統設定「減少動態」的人預設就是關的。
 
 **讓 Google 找得到**：

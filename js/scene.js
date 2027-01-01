@@ -176,10 +176,12 @@
     const sc = P ? QQ.scene(P.id) : {};
     const mist = /mist/.test(sc.fx || '');
     castEl.classList.toggle('is-dusk', sc.sound === 'night' || sc.sound === 'thunder'); // 圖本身就是晚上的地方，人也暗一點
+    castEl.classList.toggle('is-lit', sc.sound === 'lanterns'); // 掛滿燈籠的地方，人也染一點暖暖的光
     castEl.innerHTML = list.map((s) => {
       const c = QQ.character(s.c);
-      const st = QQ.standing[s.c];
-      return `<button type="button" class="person${st.foot ? (mist && s.at[1] > 65 ? ' is-misty' : '') : ' is-afloat'}" data-c="${s.c}" style="left:${s.at[0]}%;top:${s.at[1]}%;height:${s.h}%;aspect-ratio:${st.size.join('/')}${st.foot ? `;--fx:${st.foot[0]}%;--fw:${st.foot[1]}%` : ''}"><img src="images/people/${s.c}.webp" width="${st.size[0]}" height="${st.size[1]}" alt="" decoding="async" draggable="false"><span class="person__name">${esc(c.name)}</span></button>`;
+      const pic = s.img || s.c;
+      const st = QQ.standing[pic];
+      return `<button type="button" class="person${st.foot ? (mist && s.at[1] > 65 ? ' is-misty' : '') : ' is-afloat'}" data-c="${s.c}" style="left:${s.at[0]}%;top:${s.at[1]}%;height:${s.h}%;aspect-ratio:${st.size.join('/')}${st.foot ? `;--fx:${st.foot[0]}%;--fw:${st.foot[1]}%` : ''}"><img src="images/people/${pic}.webp" width="${st.size[0]}" height="${st.size[1]}" alt="" decoding="async" draggable="false"><span class="person__name">${esc(c.name)}</span></button>`;
     }).join('');
   }
   castEl.addEventListener('focusin', (e) => {
