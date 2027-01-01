@@ -1,10 +1,11 @@
 # 做站在場景裡的人物（images/people/代號.webp，背景透明）
 #
-# 用法（在網站資料夾裡）：py tools/make_people.py
-# 原圖是阿知 2026-12-31 給的 8 張，放在「墨染櫻雪\\AI原圖\\青丘地圖與場景\\V3人物」（只讀，不會改到）。
+# 用法（在網站資料夾裡）：py tools/make_people.py            全部重做
+#                         py tools/make_people.py shitou-old  只做寫出來的這幾張
+# 原圖是阿知 2026-12-31 給的 8 張，和 2027-01-01 給的 9 張配角（石頭有小時候和老了兩張），放在「墨染櫻雪\\AI原圖\\青丘地圖與場景\\V3人物」（只讀，不會改到）。
 #   昭昭、墨凌、糯米：阿知只補了被切掉的耳朵、尾巴、衣角。邊緣用原本的人形設定圖（原圖_*.png）重新去背，
 #                     把跟白底連在一起的尾巴尖補回來、收掉白邊；裡面每一個像素都跟原本的設定圖一樣。
-#   其他五位：阿知照原本的立繪畫到腳，直接縮小。
+#   其他人：阿知照原本的立繪畫到腳，直接縮小。
 # 需要 Pillow、numpy、scipy（Anaconda 內建）。
 import os
 import sys
@@ -76,15 +77,19 @@ def run(en,zh):
 
 LEADS = {'zhaozhao': '昭昭', 'moling': '墨凌', 'nuomi': '糯米'}
 os.makedirs(OUT, exist_ok=True)
-for n in ('zhaozhao', 'moling', 'nuomi', 'laohu', 'xiaosong', 'laochuangong', 'shusheng', 'abo'):
+ALL = ('zhaozhao', 'moling', 'nuomi', 'laohu', 'xiaosong', 'laochuangong', 'shusheng', 'abo',
+       'sanshijie', 'doufu-laobanniang', 'taolin-dashen', 'tanghulu-yeye', 'xiaoyaoguai', 'shitou-child', 'shitou-old', 'shusheng-niang', 'gaodian-daniang')
+SMALL = {'xiaoyaoguai': 480, 'tanghulu-yeye': 760, 'shitou-child': 640}  # 在畫面上比較矮的，不用那麼大張
+for n in sys.argv[1:] or ALL:
+    high = SMALL.get(n, HIGH)
     im = run(n, LEADS[n]) if n in LEADS else Image.open(os.path.join(SRC, n + '.png')).convert('RGBA')
     im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 12 else 0).getbbox())
     # 先把顏色乘上透明度再縮，邊緣才不會混進看不見的顏色
     a = np.asarray(im).astype(np.float32); al = a[..., 3:] / 255
-    size = (round(im.width * HIGH / im.height), HIGH)
+    size = (round(im.width * high / im.height), high)
     ch = [np.asarray(Image.fromarray(x).resize(size, Image.LANCZOS)) for x in (*np.moveaxis(a[..., :3] * al, 2, 0), al[..., 0])]
     al = np.clip(ch[3], 0, 1); rgb = np.stack(ch[:3], 2) / np.maximum(al, .004)[..., None]
     im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), al * 255]).round().astype('uint8'))
     path = os.path.join(OUT, n + '.webp'); im.save(path, quality=88, method=6, alpha_quality=95)
     f = np.where((al[-40:] > .5).any(0))[0]; w = size[0]
-    print(f"  {n}: {{ size: [{w}, {HIGH}], foot: [{(f.min() + f.max()) / 2 / w * 100:.0f}, {(f.max() - f.min()) / w * 100:.0f}] }},  // {os.path.getsize(path) // 1024} KB")
+    print(f"  {repr(n) if '-' in n else n}: {{ size: [{w}, {high}], foot: [{(f.min() + f.max()) / 2 / w * 100:.0f}, {(f.max() - f.min()) / w * 100:.0f}] }},  // {os.path.getsize(path) // 1024} KB")
